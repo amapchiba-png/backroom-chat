@@ -1,96 +1,120 @@
-Backrooms 3D Online & Synced BGM
-• { box-sizing: border-box; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
-html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #14120a; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
-#login-screen { position: fixed; inset: 0; background: #14120a; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; }
-.card { background: #262212; border: 2px solid #d4c470; border-radius: 10px; padding: 18px; width: 100%; max-width: 360px; }
-h2 { color: #e6d67e; margin: 0 0 10px 0; text-align: center; font-size: 18px; }
-label { display: block; font-size: 12px; color: #ccc; margin-top: 8px; }
-input[type="text"] { width: 100%; padding: 8px; margin-top: 4px; border-radius: 5px; border: 1px solid #888; background: #000; color: #fff; font-size: 15px; user-select: text; -webkit-user-select: text; }
-.btn { width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 5px; font-size: 15px; font-weight: bold; cursor: pointer; }
-.btn-primary { background: #d4c470; color: #14120a; }
-.btn-sub { background: #3a3a3a; color: #fff; margin-top: 8px; font-size: 13px; padding: 8px; }
-.error { color: #ff6666; font-size: 12px; margin-top: 5px; }
-header { background: #262212; border-bottom: 2px solid #d4c470; padding: calc(5px + env(safe-area-inset-top)) 6px 5px 6px; display: flex; justify-content: space-between; align-items: center; z-index: 20; flex-shrink: 0; }
-.room-info { font-size: 10px; color: #e6d67e; line-height: 1.2; }
-.tabs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
-.tab-btn { padding: 5px 6px; border: 1px solid #d4c470; background: #14120a; color: #e6d67e; border-radius: 4px; font-size: 11px; cursor: pointer; }
-.tab-btn.active { background: #d4c470; color: #14120a; font-weight: bold; }
-.tab-btn.call-on { background: #2e8b57; color: #fff; border-color: #4dff4d; }
-#audio-panel { display: none; background: #1f1b0e; border-bottom: 2px solid #d4c470; padding: 8px; z-index: 19; flex-shrink: 0; }
-#audio-drop-zone { border: 2px dashed #d4c470; border-radius: 6px; padding: 8px; text-align: center; background: #14120a; cursor: pointer; font-size: 12px; color: #e6d67e; }
-#audio-drop-zone.dragover { background: #3d361c; border-color: #4dff4d; }
-.audio-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; font-size: 11px; flex-wrap: wrap; }
-.mode-btn { padding: 4px 7px; border: 1px solid #888; background: #222; color: #ccc; border-radius: 4px; font-size: 11px; cursor: pointer; }
-.mode-btn.selected { background: #d4c470; color: #14120a; font-weight: bold; border-color: #fff; }
-main { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; }
-#chat-view { display: flex; flex-direction: column; height: 100%; }
-#video-bar { display: none; background: #000; padding: 5px; gap: 6px; overflow-x: auto; border-bottom: 1px solid #555; height: 110px; flex-shrink: 0; }
-.vid-box { position: relative; height: 100%; aspect-ratio: 4/3; background: #222; border: 1px solid #d4c470; border-radius: 4px; overflow: hidden; }
-.vid-box video { width: 100%; height: 100%; object-fit: cover; }
-.vid-label { position: absolute; bottom: 2px; left: 4px; font-size: 10px; background: rgba(0,0,0,0.6); padding: 1px 4px; }
-#messages { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; user-select: text; -webkit-user-select: text; }
-.msg { max-width: 85%; padding: 7px 10px; border-radius: 8px; font-size: 13px; word-break: break-all; }
-.msg.sys { align-self: center; background: rgba(255,255,255,0.12); color: #e6d67e; font-size: 11px; text-align: center; }
-.msg.other { align-self: flex-start; background: #333; }
-.msg.me { align-self: flex-end; background: #544b1e; border: 1px solid #d4c470; }
-.msg-name { font-size: 10px; color: #bbb; margin-bottom: 2px; }
-#chat-form { display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) 6px; background: #222; gap: 4px; flex-shrink: 0; }
-#chat-input { flex: 1; margin: 0; padding: 8px; font-size: 14px; }
-#send-btn { width: 60px; margin: 0; padding: 8px; font-size: 13px; }
-#game-view { display: none; position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
-#three-container { position: absolute; inset: 0; }
-#hud-top { position: absolute; top: 8px; left: 8px; z-index: 5; pointer-events: none; }
-.lv-badge { background: rgba(0,0,0,0.75); border: 1px solid #d4c470; padding: 4px 8px; font-size: 11px; color: #e6d67e; font-weight: bold; border-radius: 4px; margin-bottom: 4px; }
-.sanity-box { width: 110px; height: 10px; background: #333; border: 1px solid #fff; }
-#sanity-fill { width: 100%; height: 100%; background: #4da6ff; transition: width 0.2s; }
-#event-msg { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.85); border: 1px solid #ffcc00; color: #ffcc00; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; text-align: center; display: none; z-index: 8; pointer-events: none; width: 80%; max-width: 300px; }
-#minimap-box { position: absolute; top: 8px; right: 8px; z-index: 6; background: rgba(0,0,0,0.85); border: 2px solid #d4c470; border-radius: 6px; padding: 3px; text-align: center; cursor: pointer; }
-#map-mode-label { font-size: 9px; color: #e6d67e; margin-bottom: 2px; }
-#hud-actions { position: absolute; bottom: calc(130px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; }
-.act-pill { background: rgba(38,34,18,0.92); border: 1px solid #d4c470; color: #fff; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
-.act-pill.green { background: rgba(30,85,30,0.92); border-color: #4dff4d; }
-.stick-zone { position: absolute; bottom: calc(15px + env(safe-area-inset-bottom)); width: 105px; height: 105px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(212,196,112,0.5); z-index: 6; touch-action: none; }
-#stick-left { left: 15px; }
-#stick-right { right: 15px; }
-.stick-knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: rgba(212,196,112,0.8); pointer-events: none; }
-#bag-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 150; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
-.bag-panel { background: #262212; border: 2px solid #d4c470; border-radius: 8px; padding: 12px; width: 100%; max-width: 340px; max-height: 92dvh; overflow-y: auto; text-align: center; }
-#bag-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: #111; border: 2px solid #888; padding: 3px; margin: 8px auto; width: 210px; }
-.bag-cell { width: 32px; height: 24px; background: #222; border: 1px solid #333; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.bag-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; text-align: left; }
-.bag-item-row { display: flex; justify-content: space-between; align-items: center; background: #1a180d; padding: 5px 8px; border: 1px solid #555; border-radius: 4px; font-size: 12px; }
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Backrooms 3D Online & Synced BGM</title>
+<style>
+  * { box-sizing: border-box; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #14120a; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  #login-screen { position: fixed; inset: 0; background: #14120a; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; }
+  .card { background: #262212; border: 2px solid #d4c470; border-radius: 10px; padding: 18px; width: 100%; max-width: 360px; }
+  h2 { color: #e6d67e; margin: 0 0 10px 0; text-align: center; font-size: 18px; }
+  label { display: block; font-size: 12px; color: #ccc; margin-top: 8px; }
+  input[type="text"] { width: 100%; padding: 8px; margin-top: 4px; border-radius: 5px; border: 1px solid #888; background: #000; color: #fff; font-size: 15px; user-select: text; -webkit-user-select: text; }
+  .btn { width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 5px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-primary { background: #d4c470; color: #14120a; }
+  .btn-sub { background: #3a3a3a; color: #fff; margin-top: 8px; font-size: 13px; padding: 8px; }
+  .error { color: #ff6666; font-size: 12px; margin-top: 5px; }
+  header { background: #262212; border-bottom: 2px solid #d4c470; padding: calc(5px + env(safe-area-inset-top)) 6px 5px 6px; display: flex; justify-content: space-between; align-items: center; z-index: 20; flex-shrink: 0; }
+  .room-info { font-size: 10px; color: #e6d67e; line-height: 1.2; }
+  .tabs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+  .tab-btn { padding: 5px 6px; border: 1px solid #d4c470; background: #14120a; color: #e6d67e; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .tab-btn.active { background: #d4c470; color: #14120a; font-weight: bold; }
+  .tab-btn.call-on { background: #2e8b57; color: #fff; border-color: #4dff4d; }
 
+  #audio-panel { display: none; background: #1f1b0e; border-bottom: 2px solid #d4c470; padding: 8px; z-index: 19; flex-shrink: 0; }
+  #audio-drop-zone { border: 2px dashed #d4c470; border-radius: 6px; padding: 8px; text-align: center; background: #14120a; cursor: pointer; font-size: 12px; color: #e6d67e; }
+  #audio-drop-zone.dragover { background: #3d361c; border-color: #4dff4d; }
+  .audio-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; font-size: 11px; flex-wrap: wrap; }
+  .mode-btn { padding: 4px 7px; border: 1px solid #888; background: #222; color: #ccc; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .mode-btn.selected { background: #d4c470; color: #14120a; font-weight: bold; border-color: #fff; }
 
-🟨 Backrooms 3D Online
-ニックネーム
-部屋ID（2進数・最大5桁 / 0と1のみ）
-パスワード（16進数・5桁 / 0〜9, A〜F）
-この部屋に入る
-新しく部屋を作る（自動発行）
+  main { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; }
+  #chat-view { display: flex; flex-direction: column; height: 100%; }
+  #video-bar { display: none; background: #000; padding: 5px; gap: 6px; overflow-x: auto; border-bottom: 1px solid #555; height: 110px; flex-shrink: 0; }
+  .vid-box { position: relative; height: 100%; aspect-ratio: 4/3; background: #222; border: 1px solid #d4c470; border-radius: 4px; overflow: hidden; }
+  .vid-box video { width: 100%; height: 100%; object-fit: cover; }
+  .vid-label { position: absolute; bottom: 2px; left: 4px; font-size: 10px; background: rgba(0,0,0,0.6); padding: 1px 4px; }
+  #messages { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; user-select: text; -webkit-user-select: text; }
+  .msg { max-width: 85%; padding: 7px 10px; border-radius: 8px; font-size: 13px; word-break: break-all; }
+  .msg.sys { align-self: center; background: rgba(255,255,255,0.12); color: #e6d67e; font-size: 11px; text-align: center; }
+  .msg.other { align-self: flex-start; background: #333; }
+  .msg.me { align-self: flex-end; background: #544b1e; border: 1px solid #d4c470; }
+  .msg-name { font-size: 10px; color: #bbb; margin-bottom: 2px; }
+  #chat-form { display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) 6px; background: #222; gap: 4px; flex-shrink: 0; }
+  #chat-input { flex: 1; margin: 0; padding: 8px; font-size: 14px; }
+  #send-btn { width: 60px; margin: 0; padding: 8px; font-size: 13px; }
+  #game-view { display: none; position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #three-container { position: absolute; inset: 0; }
+  #hud-top { position: absolute; top: 8px; left: 8px; z-index: 5; pointer-events: none; }
+  .lv-badge { background: rgba(0,0,0,0.75); border: 1px solid #d4c470; padding: 4px 8px; font-size: 11px; color: #e6d67e; font-weight: bold; border-radius: 4px; margin-bottom: 4px; }
+  .sanity-box { width: 110px; height: 10px; background: #333; border: 1px solid #fff; }
+  #sanity-fill { width: 100%; height: 100%; background: #4da6ff; transition: width 0.2s; }
+  #event-msg { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.85); border: 1px solid #ffcc00; color: #ffcc00; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; text-align: center; display: none; z-index: 8; pointer-events: none; width: 80%; max-width: 300px; }
+  #minimap-box { position: absolute; top: 8px; right: 8px; z-index: 6; background: rgba(0,0,0,0.85); border: 2px solid #d4c470; border-radius: 6px; padding: 3px; text-align: center; cursor: pointer; }
+  #map-mode-label { font-size: 9px; color: #e6d67e; margin-bottom: 2px; }
+  #hud-actions { position: absolute; bottom: calc(130px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; }
+  .act-pill { background: rgba(38,34,18,0.92); border: 1px solid #d4c470; color: #fff; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .act-pill.green { background: rgba(30,85,30,0.92); border-color: #4dff4d; }
+  .stick-zone { position: absolute; bottom: calc(15px + env(safe-area-inset-bottom)); width: 105px; height: 105px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(212,196,112,0.5); z-index: 6; touch-action: none; }
+  #stick-left { left: 15px; }
+  #stick-right { right: 15px; }
+  .stick-knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: rgba(212,196,112,0.8); pointer-events: none; }
+  #bag-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 150; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+  .bag-panel { background: #262212; border: 2px solid #d4c470; border-radius: 8px; padding: 12px; width: 100%; max-width: 340px; max-height: 92dvh; overflow-y: auto; text-align: center; }
+  #bag-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: #111; border: 2px solid #888; padding: 3px; margin: 8px auto; width: 210px; }
+  .bag-cell { width: 32px; height: 24px; background: #222; border: 1px solid #333; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .bag-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; text-align: left; }
+  .bag-item-row { display: flex; justify-content: space-between; align-items: center; background: #1a180d; padding: 5px 8px; border: 1px solid #555; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
 
-ID:---
-PASS:---
+<div id="login-screen">
+  <div class="card">
+    <h2>🟨 Backrooms 3D Online</h2>
+    <label>ニックネーム</label>
+    <input type="text" id="username" placeholder="なまえ" maxlength="10">
+    <label>部屋ID（2進数・最大5桁 / 0と1のみ）</label>
+    <input type="text" id="bin-pass" placeholder="例: 10110" maxlength="5" inputmode="numeric">
+    <label>パスワード（16進数・5桁 / 0〜9, A〜F）</label>
+    <input type="text" id="hex-pass" placeholder="例: 3A9F2" maxlength="5" style="text-transform: uppercase;">
+    <div id="login-error" class="error"></div>
+    <button class="btn btn-primary" onclick="joinRoom()">この部屋に入る</button>
+    <button class="btn btn-sub" onclick="createRandomRoom()">新しく部屋を作る（自動発行）</button>
+  </div>
+</div>
 
-💬チャット
-🔦3D
-🎤音声
-📹ビデオ
-🎵BGM
-🔄
+<header>
+  <div class="room-info" id="room-display">ID:---<br>PASS:---</div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-chat" onclick="switchTab('chat')">💬チャット</button>
+    <button class="tab-btn" id="tab-game" onclick="switchTab('game')">🔦3D</button>
+    <button class="tab-btn" id="btn-voice" onclick="startMedia(false)">🎤音声</button>
+    <button class="tab-btn" id="btn-video" onclick="startMedia(true)">📹ビデオ</button>
+    <button class="tab-btn" id="btn-bgm" onclick="toggleAudioPanel()" style="display:none;">🎵BGM</button>
+    <button class="tab-btn" onclick="refreshApp()">🔄</button>
+  </div>
+</header>
 
-💻 オーディオファイルを選択（または枠にドロップ）
+<div id="audio-panel">
+  <div id="audio-drop-zone" onclick="document.getElementById('audio-file-input').click()">
+    💻 オーディオファイルを選択（または枠にドロップ）
+  </div>
+  <input type="file" id="audio-file-input" accept="audio/*" style="display:none;" onchange="handleAudioFile(this.files[0])">
+  <div class="audio-ctrls">
+    <span id="audio-title" style="color:#ccc; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未選択</span>
+    <div>
+      <button class="mode-btn selected" id="mode-solo" onclick="setAudioMode('solo')">🎧自分だけ</button>
+      <button class="mode-btn" id="mode-all" onclick="setAudioMode('all')">📢みんな</button>
+    </div>
+    <button onclick="togglePlayAudio()" id="audio-play-btn" style="background:#d4c470; border:none; padding:4px 7px; border-radius:4px; font-weight:bold; cursor:pointer;">▶️再生/停止</button>
 
-
-
-未選択
-
-🎧自分だけ
-📢みんな
-
-▶️再生/停止
-🔊
+  🔊
 目標: 💻パソコンを探してBGM解放＆Level 3999脱出！
 🔗 リンクコピー
+
 
 
 
@@ -110,12 +134,10 @@ PASS:---
 
 閉じる
 
-// --- PART 1 END ---
- --- PART 2 START ---
 let hasPC = false;
 let audioShareMode = 'solo';
 let lastAudioDataUrl = null, lastAudioName = "";
-let roomSharedBgm = null; // ホストが保持する現在の共有BGMデータ
+let roomSharedBgm = null;
 function setAudioMode(mode) {
 audioShareMode = mode;
 document.getElementById('mode-solo').classList.toggle('selected', mode === 'solo');
@@ -756,7 +778,7 @@ if (syncTimer > 0.2 && peer) {
 syncTimer = 0;
 broadcast({ type: 'pos', id: peer.id, lv: currentLv, x: camera.position.x, z: camera.position.z });
 }
-const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+const dirs = [[0,1],[-1,0],[1,0],[0,-1]];
 entities.forEach(en => {
 en.timer -= dt;
 if (en.timer <= 0) { en.dir = Math.floor(Math.random() * 4); en.timer = 2 + Math.random() * 2; }
