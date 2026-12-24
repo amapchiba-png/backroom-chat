@@ -2,836 +2,421 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Backrooms 3D Online & Synced BGM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Backrooms 3D Online</title>
+<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 <style>
-  * { box-sizing: border-box; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #14120a; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
-  #login-screen { position: fixed; inset: 0; background: #14120a; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; }
-  .card { background: #262212; border: 2px solid #d4c470; border-radius: 10px; padding: 18px; width: 100%; max-width: 360px; }
-  h2 { color: #e6d67e; margin: 0 0 10px 0; text-align: center; font-size: 18px; }
-  label { display: block; font-size: 12px; color: #ccc; margin-top: 8px; }
-  input[type="text"] { width: 100%; padding: 8px; margin-top: 4px; border-radius: 5px; border: 1px solid #888; background: #000; color: #fff; font-size: 15px; user-select: text; -webkit-user-select: text; }
-  .btn { width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 5px; font-size: 15px; font-weight: bold; cursor: pointer; }
-  .btn-primary { background: #d4c470; color: #14120a; }
-  .btn-sub { background: #3a3a3a; color: #fff; margin-top: 8px; font-size: 13px; padding: 8px; }
-  .error { color: #ff6666; font-size: 12px; margin-top: 5px; }
-  header { background: #262212; border-bottom: 2px solid #d4c470; padding: calc(5px + env(safe-area-inset-top)) 6px 5px 6px; display: flex; justify-content: space-between; align-items: center; z-index: 20; flex-shrink: 0; }
-  .room-info { font-size: 10px; color: #e6d67e; line-height: 1.2; }
-  .tabs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
-  .tab-btn { padding: 5px 6px; border: 1px solid #d4c470; background: #14120a; color: #e6d67e; border-radius: 4px; font-size: 11px; cursor: pointer; }
-  .tab-btn.active { background: #d4c470; color: #14120a; font-weight: bold; }
-  .tab-btn.call-on { background: #2e8b57; color: #fff; border-color: #4dff4d; }
-
-  #audio-panel { display: none; background: #1f1b0e; border-bottom: 2px solid #d4c470; padding: 8px; z-index: 19; flex-shrink: 0; }
-  #audio-drop-zone { border: 2px dashed #d4c470; border-radius: 6px; padding: 8px; text-align: center; background: #14120a; cursor: pointer; font-size: 12px; color: #e6d67e; }
-  #audio-drop-zone.dragover { background: #3d361c; border-color: #4dff4d; }
-  .audio-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; font-size: 11px; flex-wrap: wrap; }
-  .mode-btn { padding: 4px 7px; border: 1px solid #888; background: #222; color: #ccc; border-radius: 4px; font-size: 11px; cursor: pointer; }
-  .mode-btn.selected { background: #d4c470; color: #14120a; font-weight: bold; border-color: #fff; }
-
-  main { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; }
-  #chat-view { display: flex; flex-direction: column; height: 100%; }
-  #video-bar { display: none; background: #000; padding: 5px; gap: 6px; overflow-x: auto; border-bottom: 1px solid #555; height: 110px; flex-shrink: 0; }
-  .vid-box { position: relative; height: 100%; aspect-ratio: 4/3; background: #222; border: 1px solid #d4c470; border-radius: 4px; overflow: hidden; }
-  .vid-box video { width: 100%; height: 100%; object-fit: cover; }
-  .vid-label { position: absolute; bottom: 2px; left: 4px; font-size: 10px; background: rgba(0,0,0,0.6); padding: 1px 4px; }
-  #messages { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; user-select: text; -webkit-user-select: text; }
-  .msg { max-width: 85%; padding: 7px 10px; border-radius: 8px; font-size: 13px; word-break: break-all; }
-  .msg.sys { align-self: center; background: rgba(255,255,255,0.12); color: #e6d67e; font-size: 11px; text-align: center; }
-  .msg.other { align-self: flex-start; background: #333; }
-  .msg.me { align-self: flex-end; background: #544b1e; border: 1px solid #d4c470; }
-  .msg-name { font-size: 10px; color: #bbb; margin-bottom: 2px; }
-  #chat-form { display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) 6px; background: #222; gap: 4px; flex-shrink: 0; }
-  #chat-input { flex: 1; margin: 0; padding: 8px; font-size: 14px; }
-  #send-btn { width: 60px; margin: 0; padding: 8px; font-size: 13px; }
-  #game-view { display: none; position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
-  #three-container { position: absolute; inset: 0; }
-  #hud-top { position: absolute; top: 8px; left: 8px; z-index: 5; pointer-events: none; }
-  .lv-badge { background: rgba(0,0,0,0.75); border: 1px solid #d4c470; padding: 4px 8px; font-size: 11px; color: #e6d67e; font-weight: bold; border-radius: 4px; margin-bottom: 4px; }
-  .sanity-box { width: 110px; height: 10px; background: #333; border: 1px solid #fff; }
-  #sanity-fill { width: 100%; height: 100%; background: #4da6ff; transition: width 0.2s; }
-  #event-msg { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.85); border: 1px solid #ffcc00; color: #ffcc00; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; text-align: center; display: none; z-index: 8; pointer-events: none; width: 80%; max-width: 300px; }
-  #minimap-box { position: absolute; top: 8px; right: 8px; z-index: 6; background: rgba(0,0,0,0.85); border: 2px solid #d4c470; border-radius: 6px; padding: 3px; text-align: center; cursor: pointer; }
-  #map-mode-label { font-size: 9px; color: #e6d67e; margin-bottom: 2px; }
-  #hud-actions { position: absolute; bottom: calc(130px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; }
-  .act-pill { background: rgba(38,34,18,0.92); border: 1px solid #d4c470; color: #fff; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .act-pill.green { background: rgba(30,85,30,0.92); border-color: #4dff4d; }
-  .stick-zone { position: absolute; bottom: calc(15px + env(safe-area-inset-bottom)); width: 105px; height: 105px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(212,196,112,0.5); z-index: 6; touch-action: none; }
-  #stick-left { left: 15px; }
-  #stick-right { right: 15px; }
-  .stick-knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: rgba(212,196,112,0.8); pointer-events: none; }
-  #bag-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 150; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
-  .bag-panel { background: #262212; border: 2px solid #d4c470; border-radius: 8px; padding: 12px; width: 100%; max-width: 340px; max-height: 92dvh; overflow-y: auto; text-align: center; }
-  #bag-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: #111; border: 2px solid #888; padding: 3px; margin: 8px auto; width: 210px; }
-  .bag-cell { width: 32px; height: 24px; background: #222; border: 1px solid #333; font-size: 9px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .bag-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; text-align: left; }
-  .bag-item-row { display: flex; justify-content: space-between; align-items: center; background: #1a180d; padding: 5px 8px; border: 1px solid #555; border-radius: 4px; font-size: 12px; }
+*{box-sizing:border-box;font-family:sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100dvh;background:#14120a;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+#login{position:fixed;inset:0;background:#14120a;z-index:200;display:flex;align-items:center;justify-content:center;padding:15px}
+.card{background:#262212;border:2px solid #d4c470;border-radius:10px;padding:16px;width:100%;max-width:350px}
+h2{color:#e6d67e;margin:0 0 8px;text-align:center;font-size:18px}
+label{display:block;font-size:12px;color:#ccc;margin-top:8px}
+input[type=text]{width:100%;padding:8px;margin-top:4px;border-radius:5px;border:1px solid #888;background:#000;color:#fff;font-size:15px;user-select:text;-webkit-user-select:text}
+.btn{width:100%;padding:10px;margin-top:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.p{background:#d4c470;color:#14120a}.s{background:#3a3a3a;color:#fff}
+.err{color:#ff6666;font-size:12px;margin-top:4px}
+header{background:#262212;border-bottom:2px solid #d4c470;padding:calc(4px + env(safe-area-inset-top)) 6px 4px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.rinfo{font-size:10px;color:#e6d67e;line-height:1.2}
+.tabs{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.tbtn{padding:5px 6px;border:1px solid #d4c470;background:#14120a;color:#e6d67e;border-radius:4px;font-size:11px;cursor:pointer}
+.tbtn.act{background:#d4c470;color:#14120a;font-weight:bold}
+.tbtn.on{background:#2e8b57;color:#fff;border-color:#4dff4d}
+#apanel{display:none;background:#1f1b0e;border-bottom:2px solid #d4c470;padding:6px;z-index:19}
+#adrop{border:2px dashed #d4c470;border-radius:6px;padding:6px;text-align:center;background:#14120a;cursor:pointer;font-size:11px;color:#e6d67e}
+.actrls{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px;font-size:11px;flex-wrap:wrap}
+.mbtn{padding:3px 6px;border:1px solid #888;background:#222;color:#ccc;border-radius:4px;font-size:10px;cursor:pointer}
+.mbtn.sel{background:#d4c470;color:#14120a;font-weight:bold}
+main{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+#cview{display:flex;flex-direction:column;height:100%}
+#vbar{display:none;background:#000;padding:4px;gap:5px;overflow-x:auto;border-bottom:1px solid #555;height:100px}
+.vbox{position:relative;height:100%;aspect-ratio:4/3;background:#222;border:1px solid #d4c470;border-radius:4px;overflow:hidden}
+.vbox video{width:100%;height:100%;object-fit:cover}
+.vlbl{position:absolute;bottom:2px;left:4px;font-size:9px;background:rgba(0,0,0,.6);padding:1px 3px}
+#msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;user-select:text;-webkit-user-select:text}
+.msg{max-width:85%;padding:6px 9px;border-radius:8px;font-size:13px;word-break:break-all}
+.sys{align-self:center;background:rgba(255,255,255,.12);color:#e6d67e;font-size:11px;text-align:center}
+.oth{align-self:flex-start;background:#333}.me{align-self:flex-end;background:#544b1e;border:1px solid #d4c470}
+.mname{font-size:10px;color:#bbb;margin-bottom:2px}
+#cform{display:flex;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#222;gap:4px}
+#cinput{flex:1;margin:0;padding:7px;font-size:14px}
+#gview{display:none;position:relative;width:100%;height:100%;background:#000;overflow:hidden}
+#tbox{position:absolute;inset:0}
+#htop{position:absolute;top:6px;left:6px;z-index:5;pointer-events:none}
+.lv{background:rgba(0,0,0,.75);border:1px solid #d4c470;padding:3px 7px;font-size:11px;color:#e6d67e;font-weight:bold;border-radius:4px;margin-bottom:3px}
+.sbox{width:100px;height:9px;background:#333;border:1px solid #fff}
+#sfill{width:100%;height:100%;background:#4da6ff}
+#evmsg{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);border:1px solid #fc0;color:#fc0;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:bold;text-align:center;display:none;z-index:8;pointer-events:none;width:80%;max-width:290px}
+#mbox{position:absolute;top:6px;right:6px;z-index:6;background:rgba(0,0,0,.85);border:2px solid #d4c470;border-radius:6px;padding:2px;text-align:center;cursor:pointer}
+#mlbl{font-size:9px;color:#e6d67e}
+#hact{position:absolute;bottom:calc(125px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+.pill{background:rgba(38,34,18,.92);border:1px solid #d4c470;color:#fff;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer}
+.pill.gr{background:rgba(30,85,30,.92);border-color:#4dff4d}
+.stick{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(212,196,112,.5);z-index:6;touch-action:none}
+#sl{left:12px}#sr{right:12px}
+.knob{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(212,196,112,.8);pointer-events:none}
+#bmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:150;align-items:center;justify-content:center;padding:10px}
+.bpanel{background:#262212;border:2px solid #d4c470;border-radius:8px;padding:10px;width:100%;max-width:330px;max-height:90dvh;overflow-y:auto;text-align:center}
+#bgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:#111;border:2px solid #888;padding:3px;margin:6px auto;width:200px}
+.bcell{width:30px;height:22px;background:#222;border:1px solid #333;font-size:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brow{display:flex;justify-content:space-between;align-items:center;background:#1a180d;padding:4px 6px;border:1px solid #555;border-radius:4px;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
-
-<div id="login-screen">
-  <div class="card">
-    <h2>🟨 Backrooms 3D Online</h2>
-    <label>ニックネーム</label>
-    <input type="text" id="username" placeholder="なまえ" maxlength="10">
-    <label>部屋ID（2進数・最大5桁 / 0と1のみ）</label>
-    <input type="text" id="bin-pass" placeholder="例: 10110" maxlength="5" inputmode="numeric">
-    <label>パスワード（16進数・5桁 / 0〜9, A〜F）</label>
-    <input type="text" id="hex-pass" placeholder="例: 3A9F2" maxlength="5" style="text-transform: uppercase;">
-    <div id="login-error" class="error"></div>
-    <button class="btn btn-primary" onclick="joinRoom()">この部屋に入る</button>
-    <button class="btn btn-sub" onclick="createRandomRoom()">新しく部屋を作る（自動発行）</button>
-  </div>
-</div>
+<div id="login"><div class="card">
+  <h2>🟨 Backrooms 3D Online</h2>
+  <label>ニックネーム</label><input type="text" id="uname" placeholder="なまえ" maxlength="10">
+  <label>部屋ID（2進数・最大5桁 / 0と1）</label><input type="text" id="bpass" placeholder="例: 10110" maxlength="5" inputmode="numeric">
+  <label>パスワード（16進数・5桁 / 0〜9,A〜F）</label><input type="text" id="hpass" placeholder="例: 3A9F2" maxlength="5" style="text-transform:uppercase">
+  <div id="lerr" class="err"></div>
+  <button class="btn p" onclick="join()">この部屋に入る</button>
+  <button class="btn s" onclick="randRoom()">新しく部屋を作る（自動発行）</button>
+</div></div>
 
 <header>
-  <div class="room-info" id="room-display">ID:---<br>PASS:---</div>
+  <div class="rinfo" id="rdisp">ID:---<br>PASS:---</div>
   <div class="tabs">
-    <button class="tab-btn active" id="tab-chat" onclick="switchTab('chat')">💬チャット</button>
-    <button class="tab-btn" id="tab-game" onclick="switchTab('game')">🔦3D</button>
-    <button class="tab-btn" id="btn-voice" onclick="startMedia(false)">🎤音声</button>
-    <button class="tab-btn" id="btn-video" onclick="startMedia(true)">📹ビデオ</button>
-    <button class="tab-btn" id="btn-bgm" onclick="toggleAudioPanel()" style="display:none;">🎵BGM</button>
-    <button class="tab-btn" onclick="refreshApp()">🔄</button>
+    <button class="tbtn act" id="tc" onclick="tab('c')">💬チャット</button>
+    <button class="tbtn" id="tg" onclick="tab('g')">🔦3D</button>
+    <button class="tbtn" id="bv" onclick="media(0)">🎤音声</button>
+    <button class="tbtn" id="bvid" onclick="media(1)">📹ビデオ</button>
+    <button class="tbtn" id="bbgm" onclick="togAudio()" style="display:none">🎵BGM</button>
+    <button class="tbtn" onclick="ref()">🔄</button>
   </div>
 </header>
 
-<div id="audio-panel">
-  <div id="audio-drop-zone" onclick="document.getElementById('audio-file-input').click()">
-    💻 オーディオファイルを選択（または枠にドロップ）
+<div id="apanel">
+  <div id="adrop" onclick="document.getElementById('afile').click()">💻 オーディオを選択（またはドロップ）</div>
+  <input type="file" id="afile" accept="audio/*" style="display:none" onchange="onAudio(this.files[0])">
+  <div class="actrls">
+    <span id="atitle" style="color:#ccc;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">未選択</span>
+    <div><button class="mbtn sel" id="msolo" onclick="amode('solo')">🎧自分だけ</button><button class="mbtn" id="mall" onclick="amode('all')">📢みんな</button></div>
+    <button onclick="playTog()" style="background:#d4c470;border:none;padding:3px 6px;border-radius:4px;font-weight:bold">▶/■</button>
+    <input type="range" id="avol" min="0" max="1" step="0.05" value="0.5" oninput="document.getElementById('bgm').volume=this.value" style="width:50px">
   </div>
-  <input type="file" id="audio-file-input" accept="audio/*" style="display:none;" onchange="handleAudioFile(this.files[0])">
-  <div class="audio-ctrls">
-    <span id="audio-title" style="color:#ccc; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未選択</span>
-    <div>
-      <button class="mode-btn selected" id="mode-solo" onclick="setAudioMode('solo')">🎧自分だけ</button>
-      <button class="mode-btn" id="mode-all" onclick="setAudioMode('all')">📢みんな</button>
+  <audio id="bgm" loop></audio>
+</div>
+
+<main>
+  <div id="cview">
+    <div style="background:#222;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+      <span>💻PC拾得でBGM解放 / Level 3999脱出</span>
+      <button onclick="copyUrl()" style="background:#d4c470;border:none;padding:3px 7px;border-radius:4px;font-weight:bold">🔗リンク</button>
     </div>
-    <button onclick="togglePlayAudio()" id="audio-play-btn" style="background:#d4c470; border:none; padding:4px 7px; border-radius:4px; font-weight:bold; cursor:pointer;">▶️再生/停止</button>
+    <div id="vbar"></div>
+    <div id="msgs"></div>
+    <form id="cform" onsubmit="send(event)"><input type="text" id="cinput" placeholder="メッセージ..." autocomplete="off"><button type="submit" class="btn p" style="width:55px;margin:0;padding:7px">送信</button></form>
+  </div>
+  <div id="gview">
+    <div id="tbox"></div>
+    <div id="htop"><div class="lv" id="lban">1/10: Level 0</div><div style="font-size:10px">正気度</div><div class="sbox"><div id="sfill"></div></div></div>
+    <div id="mbox" onclick="cycMap()"><div id="mlbl">🗺️レーダー(1/3)</div><canvas id="mmap" width="90" height="90"></canvas></div>
+    <div id="evmsg"></div>
+    <div id="hact"><button class="pill" onclick="openBag()">🎒カバン(6×12)</button><button class="pill gr" onclick="act()">調べる/拾う/脱出</button></div>
+    <div class="stick" id="sl"><div class="knob" id="kl"></div></div>
+    <div class="stick" id="sr"><div class="knob" id="kr"></div></div>
+  </div>
+</main>
 
-  🔊
-目標: 💻パソコンを探してBGM解放＆Level 3999脱出！
-🔗 リンクコピー
+<div id="bmodal"><div class="bpanel">
+  <h3 style="margin:0;color:#e6d67e;font-size:14px">🎒 カバン (横6 × 縦12 マス)</h3>
+  <div id="bgrid"></div><div id="blist"></div>
+  <button class="btn p" onclick="document.getElementById('bmodal').style.display='none'" style="margin-top:8px;padding:7px">閉じる</button>
+</div></div>
 
-
-
-
-
-送信
-
-1/10: Level 0
-正気度 (Sanity)
-
-🗺️周囲レーダー (1/3)
-
-🎒カバン(6×12)
-調べる/拾う/脱出
-🎒 カバン (横6 × 縦12 マス)
-アイテムサイズに応じてマスを占有します
-
-
-閉じる
-
-let hasPC = false;
-let audioShareMode = 'solo';
-let lastAudioDataUrl = null, lastAudioName = "";
-let roomSharedBgm = null;
-function setAudioMode(mode) {
-audioShareMode = mode;
-document.getElementById('mode-solo').classList.toggle('selected', mode === 'solo');
-document.getElementById('mode-all').classList.toggle('selected', mode === 'all');
-if (mode === 'all' && lastAudioDataUrl) {
-const payload = { type: 'bgm', sender: myName, name: lastAudioName, dataUrl: lastAudioDataUrl };
-if (isHost) roomSharedBgm = payload;
-broadcast(payload);
-addSysMessage(📢 みんなにBGM「${lastAudioName}」を共有・同期しました！);
-} else if (mode === 'solo') {
-if (isHost) roomSharedBgm = null;
-addSysMessage("🎧 オーディオを「自分だけ」モードに切り替えました。");
+<script>
+const q=new URLSearchParams(location.search);
+if(q.get('bin'))document.getElementById('bpass').value=q.get('bin');
+if(q.get('hex'))document.getElementById('hpass').value=q.get('hex').toUpperCase();
+let myName="ゲスト",rBin="",rHex="",peer=null,conns=[],hConn=null,isHost=0,lStream=null,remP={};
+let hasPC=0,aMode='solo',lastAUrl=null,lastAName="",sharedBgm=null;
+function randRoom(){
+document.getElementById('bpass').value=(Math.floor(Math.random()*31)+1).toString(2);
+document.getElementById('hpass').value=Math.floor(Math.random()*0xFFFFF).toString(16).toUpperCase().padStart(5,'0');
+join();
 }
+function join(){
+const b=document.getElementById('bpass').value.trim(),h=document.getElementById('hpass').value.trim().toUpperCase(),e=document.getElementById('lerr');
+if(!/^[01]{1,5}$/.test(b)){e.innerText="部屋IDは2進数（0と1のみ、1〜5桁）で入力";return;}
+if(!/^[0-9A-F]{5}$/.test(h)){e.innerText="パスワードは16進数5桁で入力";return;}
+myName=document.getElementById('uname').value.trim()||"探索者"+Math.floor(Math.random()*100);
+rBin=b;rHex=h;
+document.getElementById('login').style.display='none';
+document.getElementById('rdisp').innerHTML=ID:${b}<br>PASS:${h};
+try{history.replaceState(null,'',${location.pathname}?bin=${b}&hex=${h});}catch(x){}
+sys(部屋 [ID:${b} / PASS:${h}] に接続中...);
+initNet();init3D();initBag();loadLv(0);initSticks();
 }
-function toggleAudioPanel() {
-if (!hasPC && !roomSharedBgm) {
-alert("まだパソコンを持っていません！3D迷路内の水色のパソコン（💻）を見つけて拾うと使えるようになります。");
-return;
+function ref(){
+sys("🔄 再同期中...");
+if(!isHost){if(!hConn||!hConn.open)connHost(br3d-${rBin}-${rHex});else hConn.send({t:'sync'});}
+if(document.getElementById('gview').style.display==='block'){onRes();ev("リフレッシュ完了");}
 }
-const p = document.getElementById('audio-panel');
-const isOpen = p.style.display === 'block';
-p.style.display = isOpen ? 'none' : 'block';
-document.getElementById('btn-bgm').classList.toggle('active', !isOpen);
-}
-const dropZone = document.getElementById('audio-drop-zone');
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', e => {
-e.preventDefault();
-dropZone.classList.remove('dragover');
-if (e.dataTransfer.files && e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
+function initNet(){
+if(typeof Peer==='undefined'){sys("⚠️通信読込失敗");return;}
+const hid=br3d-${rBin}-${rHex},cfg={config:{iceServers:[{urls:'stun:google.com'}]}};
+peer=new Peer(hid,cfg);
+peer.on('open',()=>{isHost=1;sys("✅ ホストとして接続完了！「🔗リンク」で招待できます");});
+peer.on('connection',c=>setupH(c));
+peer.on('call',call=>{call.answer(lStream||undefined);call.on('stream',s=>addVid(call.peer,s,"メンバー"));});
+peer.on('error',err=>{
+if(err.type==='unavailable-id'){isHost=0;peer=new Peer(cfg);peer.on('open',()=>connHost(hid));}
+else sys(通信状態(${err.type}));
 });
-function handleAudioFile(file) {
-if (!file) return;
-if (!hasPC) {
-alert("パソコン（💻）を拾うと自分のファイルを読み込めます！");
-return;
 }
-if (file.size > 15 * 1024 * 1024) {
-alert("15MB以下のオーディオファイルを選択してください。");
-return;
+function connHost(hid){
+hConn=peer.connect(hid,{reliable:true});
+hConn.on('open',()=>{sys("✅ 部屋に接続しました！");hConn.send({t:'sys',txt:${myName} が入室しました});hConn.send({t:'sync'});if(lStream)peer.call(hid,lStream);});
+hConn.on('data',d=>onData(d));
+hConn.on('close',()=>sys("⚠️ 切断されました。🔄で再接続"));
 }
-const reader = new FileReader();
-reader.onload = function(ev) {
-lastAudioDataUrl = ev.target.result;
-lastAudioName = file.name;
-playAudioSrc(lastAudioDataUrl, lastAudioName);
-if (audioShareMode === 'all') {
-const payload = { type: 'bgm', sender: myName, name: lastAudioName, dataUrl: lastAudioDataUrl };
-if (isHost) roomSharedBgm = payload;
-broadcast(payload);
-addSysMessage(📢 ${myName} がみんなにBGM「${lastAudioName}」を流しました！);
+function setupH(c){
+c.on('open',()=>{conns.push(c);c.send({t:'sys',txt:ホスト(${myName})に接続完了！});if(sharedBgm)c.send(sharedBgm);if(lStream)peer.call(c.peer,lStream);});
+c.on('data',d=>{
+if(d.t==='sync'){if(sharedBgm)c.send(sharedBgm);return;}
+if(d.t==='bgm')sharedBgm=d;
+onData(d);conns.forEach(x=>{if(x!==c&&x.open)x.send(d);});
+});
 }
+function onData(d){
+if(d.t==='chat')addMsg(d.n,d.txt,0);
+else if(d.t==='sys')sys(d.txt);
+else if(d.t==='pos'&&scene)updRem(d);
+else if(d.t==='bgm'){sharedBgm=d;sys(📢 ${d.s} が「${d.n}」を共有再生中);playA(d.u,${d.n}(${d.s}));}
+}
+function send(e){
+e.preventDefault();const i=document.getElementById('cinput'),v=i.value.trim();if(!v)return;
+addMsg(myName,v,1);bcast({t:'chat',n:myName,txt:v});i.value='';
+}
+function bcast(p){if(isHost)conns.forEach(c=>{if(c.open)c.send(p);});else if(hConn&&hConn.open)hConn.send(p);}
+function addMsg(n,txt,me){
+const b=document.getElementById('msgs'),d=document.createElement('div');
+d.className=msg ${me?'me':'oth'};d.innerHTML=<div class="mname">${n}</div><div>${txt.replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]))}</div>;
+b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+function sys(txt){const b=document.getElementById('msgs'),d=document.createElement('div');d.className='msg sys';d.innerText=txt;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function copyUrl(){if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>alert("招待リンクをコピーしました！"));else prompt("URLをコピー:",location.href);}
+function tab(t){
+document.getElementById('cview').style.display=t==='c'?'flex':'none';
+document.getElementById('gview').style.display=t==='g'?'block':'none';
+document.getElementById('tc').classList.toggle('act',t==='c');
+document.getElementById('tg').classList.toggle('act',t==='g');
+if(t==='g')setTimeout(onRes,50);
+}
+// 通話
+async function media(vid){
+try{
+if(lStream)lStream.getTracks().forEach(t=>t.stop());
+lStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!vid});
+document.getElementById('bv').classList.add('on');
+if(vid){document.getElementById('bvid').classList.add('on');addVid('me',lStream,myName,1);}
+sys(vid?"📹ビデオ通話開始":"🎤音声通話開始");
+if(isHost)conns.forEach(c=>{if(c.open)peer.call(c.peer,lStream);});
+else if(hConn&&hConn.open)peer.call(br3d-${rBin}-${rHex},lStream);
+}catch(e){alert("マイク/カメラの許可が必要です");}
+}
+function addVid(id,st,lbl,mut=0){
+const bar=document.getElementById('vbar');bar.style.display='flex';
+let b=document.getElementById('v-'+id);
+if(!b){b=document.createElement('div');b.className='vbox';b.id='v-'+id;b.innerHTML=<video autoplay playsinline ${mut?'muted':''}></video><div class="vlbl">${lbl}</div>;bar.appendChild(b);}
+b.querySelector('video').srcObject=st;
+}
+// オーディオ（PC拾得解放＆自分/みんな同期）
+function amode(m){
+aMode=m;
+document.getElementById('msolo').classList.toggle('sel',m==='solo');
+document.getElementById('mall').classList.toggle('sel',m==='all');
+if(m==='all'&&lastAUrl){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(📢 みんなに「${lastAName}」を共有！);}
+else if(m==='solo'){if(isHost)sharedBgm=null;sys("🎧 自分だけモード");}
+}
+function togAudio(){
+if(!hasPC&&!sharedBgm){alert("迷路内の水色のパソコン(💻)を拾うと使えます！");return;}
+const p=document.getElementById('apanel'),o=p.style.display==='block';
+p.style.display=o?'none':'block';document.getElementById('bbgm').classList.toggle('act',!o);
+}
+const dz=document.getElementById('adrop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragover');};
+dz.ondragleave=()=>dz.classList.remove('dragover');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files[0])onAudio(e.dataTransfer.files[0]);};
+function onAudio(f){
+if(!f)return;if(!hasPC){alert("パソコン(💻)を拾うと読み込めます");return;}
+if(f.size>1510241024){alert("15MB以下のファイルにしてください");return;}
+const r=new FileReader();
+r.onload=e=>{
+lastAUrl=e.target.result;lastAName=f.name;playA(lastAUrl,lastAName);
+if(aMode==='all'){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(📢 ${myName}がBGM共有:${lastAName});}
 };
-reader.readAsDataURL(file);
+r.readAsDataURL(f);
 }
-function playAudioSrc(srcUrl, title) {
-const player = document.getElementById('bgm-player');
-player.src = srcUrl;
-player.volume = document.getElementById('audio-vol').value;
-document.getElementById('btn-bgm').style.display = 'inline-block';
-player.play().then(() => {
-document.getElementById('audio-title').innerText = "🎶 " + title;
-document.getElementById('btn-bgm').classList.add('call-on');
-}).catch(() => {
-document.getElementById('audio-title').innerText = title + " (▶️ボタンで再生)";
-document.getElementById('audio-panel').style.display = 'block';
+function playA(u,t){
+const p=document.getElementById('bgm');p.src=u;p.volume=document.getElementById('avol').value;
+document.getElementById('bbgm').style.display='inline-block';
+p.play().then(()=>{document.getElementById('atitle').innerText="🎶"+t;document.getElementById('bbgm').classList.add('on');})
+.catch(()=>{document.getElementById('atitle').innerText=t+"(▶で再生)";document.getElementById('apanel').style.display='block';});
+}
+function playTog(){const p=document.getElementById('bgm');if(!p.src)return;p.paused?p.play():p.pause();}
+// カバン (横6×縦12)
+const BW=6,BH=12,SPECS={flashlight:{n:"懐中電灯",w:2,h:8,c:"#ffd700"},almond:{n:"アーモンド水",w:1,h:2,c:"#4da6ff"},bar:{n:"エネルギーバー",w:1,h:3,c:"#ff9933"},juice:{n:"ジュース",w:3,h:8,c:"#ff4d6d"}};
+let bag=[];
+function initBag(){bag=[];addBag('flashlight');addBag('almond');addBag('bar');}
+function getGrid(){
+const g=Array.from({length:BH},()=>Array(BW).fill(null));
+bag.forEach(it=>{for(let dy=0;dy<it.h;dy++)for(let dx=0;dx<it.w;dx++)if(g[it.y+dy])g[it.y+dy][it.x+dx]=it;});
+return g;
+}
+function addBag(tp){
+const s=SPECS[tp],g=getGrid();
+for(let y=0;y<=BH-s.h;y++)for(let x=0;x<=BW-s.w;x++){
+let ok=1;for(let dy=0;dy<s.h;dy++)for(let dx=0;dx<s.w;dx++)if(g[y+dy][x+dx])ok=0;
+if(ok){bag.push({tp,n:s.n,x,y,w:s.w,h:s.h,c:s.c});return 1;}
+}
+return 0;
+}
+function openBag(){
+const g=getGrid(),ge=document.getElementById('bgrid'),le=document.getElementById('blist');
+ge.innerHTML='';le.innerHTML='';
+for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){
+const c=document.createElement('div');c.className='bcell';const it=g[y][x];
+if(it){c.style.background=it.c;c.style.color='#000';if(it.x===x&&it.y===y)c.innerText=it.n.slice(0,2);}
+ge.appendChild(c);
+}
+bag.forEach((it,i)=>{
+const r=document.createElement('div');r.className='brow';
+const act=it.tp==='flashlight'?(lightOn?'OFF':'ON'):'使う';
+r.innerHTML=<span>${it.n}(${it.w}×${it.h})</span><div><button onclick="useBag(${i})" style="background:#d4c470;border:none;padding:2px 6px;border-radius:3px;font-weight:bold">${act}</button> <button onclick="bag.splice(${i},1);openBag()" style="background:#a33;color:#fff;border:none;padding:2px 5px;border-radius:3px">捨</button></div>;
+le.appendChild(r);
 });
+document.getElementById('bmodal').style.display='flex';
 }
-function togglePlayAudio() {
-const player = document.getElementById('bgm-player');
-if (!player.src) { alert("先に上の枠からオーディオファイルを選んでください！"); return; }
-if (player.paused) {
-player.play();
-document.getElementById('btn-bgm').classList.add('call-on');
-} else {
-player.pause();
-document.getElementById('btn-bgm').classList.remove('call-on');
+function useBag(i){
+const it=bag[i];if(!it)return;
+if(it.tp==='flashlight'){lightOn=!lightOn;if(fl)fl.visible=lightOn;ev(lightOn?"🔦ライトON":"🔦ライトOFF");openBag();return;}
+bag.splice(i,1);
+if(it.tp==='almond'){sanity=Math.min(100,sanity+45);ev("💧正気度+45");}
+else if(it.tp==='bar'){spdB=8;ev("🍫8秒ダッシュ");}
+else if(it.tp==='juice'){sanity=Math.min(100,sanity+25);spdB=4;ev("🧃正気度+25&加速");}
+openBag();
 }
-}
-function setAudioVol(val) { document.getElementById('bgm-player').volume = val; }
-function loadLibs(cb) {
-const s1 = document.createElement('script');
-s1.src = 'https://' + 'unpkg.com';
-const s2 = document.createElement('script');
-s2.src = 'https://' + 'cloudflare.com';
-let loaded = 0;
-const done = () => { if (++loaded === 2 && cb) cb(); };
-s1.onload = done; s1.onerror = done;
-s2.onload = done; s2.onerror = done;
-document.head.appendChild(s1);
-document.head.appendChild(s2);
-}
-const params = new URLSearchParams(window.location.search);
-if (params.get('bin')) document.getElementById('bin-pass').value = params.get('bin');
-if (params.get('hex')) document.getElementById('hex-pass').value = params.get('hex').toUpperCase();
-let myName = "ゲスト", roomBin = "", roomHex = "", peer = null, connections = [], hostConn = null, isHost = false;
-let localStream = null, remotePlayers = {};
-function createRandomRoom() {
-document.getElementById('bin-pass').value = (Math.floor(Math.random() * 31) + 1).toString(2);
-document.getElementById('hex-pass').value = Math.floor(Math.random() * 0xFFFFF).toString(16).toUpperCase().padStart(5, '0');
-joinRoom();
-}
-function joinRoom() {
-const nameInput = document.getElementById('username').value.trim();
-const bin = document.getElementById('bin-pass').value.trim();
-const hex = document.getElementById('hex-pass').value.trim().toUpperCase();
-const err = document.getElementById('login-error');
-if (!/^[01]{1,5}$/.test(bin)) { err.innerText = "部屋IDは2進数（0と1のみ、1〜5桁）で入力してください。"; return; }
-if (!/^[0-9A-F]{5}$/.test(hex)) { err.innerText = "パスワードは16進数（0〜9, A〜Fの5桁）で入力してください。"; return; }
-myName = nameInput || "探索者" + Math.floor(Math.random()*100);
-roomBin = bin; roomHex = hex;
-document.getElementById('login-screen').style.display = 'none';
-document.getElementById('room-display').innerHTML = ID:${roomBin}<br>PASS:${roomHex};
-try { window.history.replaceState(null, '', ${window.location.pathname}?bin=${roomBin}&hex=${roomHex}); } catch(e) {}
-addSysMessage(部屋 [ID:${roomBin} / PASS:${roomHex}] に接続中...);
-loadLibs(() => {
-initNetwork();
-init3D();
-initBag();
-loadLevel(0);
-setupSticks();
-});
-}
-function refreshApp() {
-addSysMessage("🔄 通信とBGM・画面を再同期しています...");
-if (!isHost) {
-if (!hostConn || !hostConn.open) connectToHost(br3d-on-${roomBin}-${roomHex});
-else hostConn.send({ type: 'req_sync' });
-}
-if (document.getElementById('game-view').style.display === 'block') { onWindowResize(); showEvent("画面をリフレッシュしました"); }
-}
-function initNetwork() {
-if (typeof Peer === 'undefined') { addSysMessage("⚠️ 通信ライブラリの読込に失敗しました。"); return; }
-const roomHostId = br3d-on-${roomBin}-${roomHex};
-const peerConfig = { config: { iceServers: [{ urls: 'stun:google.com' }] } };
-peer = new Peer(roomHostId, peerConfig);
-peer.on('open', () => {
-isHost = true;
-addSysMessage("✅ 部屋のホストとして接続しました。「🔗リンクコピー」で招待できます。");
-});
-peer.on('connection', (conn) => setupHostConn(conn));
-peer.on('call', (call) => {
-call.answer(localStream || undefined);
-call.on('stream', (remStream) => addVideoStream(call.peer, remStream, "メンバー"));
-});
-peer.on('error', (err) => {
-if (err.type === 'unavailable-id') {
-isHost = false;
-peer = new Peer(peerConfig);
-peer.on('open', () => connectToHost(roomHostId));
-} else {
-addSysMessage(通信状態(${err.type})。🔄ボタンで再試行できます。);
-}
-});
-}
-function connectToHost(roomHostId) {
-hostConn = peer.connect(roomHostId, { reliable: true });
-hostConn.on('open', () => {
-addSysMessage("✅ 部屋のホストに接続しました！");
-hostConn.send({ type: 'sys', text: ${myName} が入室しました。, peerId: peer.id });
-hostConn.send({ type: 'req_sync' });
-if (localStream) peer.call(roomHostId, localStream);
-});
-hostConn.on('data', (data) => handleNetData(data));
-hostConn.on('close', () => addSysMessage("⚠️ ホストとの接続が切れました。🔄で再接続します。"));
-}
-function setupHostConn(conn) {
-conn.on('open', () => {
-connections.push(conn);
-conn.send({ type: 'sys', text: ホスト（${myName}）の部屋に接続完了！, peerId: peer.id });
-if (roomSharedBgm) conn.send(roomSharedBgm);
-if (localStream) peer.call(conn.peer, localStream);
-});
-conn.on('data', (data) => {
-if (data.type === 'req_sync') {
-if (roomSharedBgm) conn.send(roomSharedBgm);
-return;
-}
-if (data.type === 'bgm') roomSharedBgm = data;
-handleNetData(data);
-connections.forEach(c => { if (c !== conn && c.open) c.send(data); });
-});
-}
-function handleNetData(data) {
-if (data.type === 'chat') addChatMessage(data.name, data.text, false);
-else if (data.type === 'sys') addSysMessage(data.text);
-else if (data.type === 'pos' && scene) updateRemotePlayer(data);
-else if (data.type === 'bgm') {
-roomSharedBgm = data;
-addSysMessage(📢 ${data.sender} がスピーカーで「${data.name}」を再生中（同期完了）);
-playAudioSrc(data.dataUrl, ${data.name} (${data.sender}から共有));
-}
-}
-async function startMedia(withVideo) {
-try {
-if (localStream) localStream.getTracks().forEach(t => t.stop());
-localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-document.getElementById('btn-voice').classList.add('call-on');
-if (withVideo) {
-document.getElementById('btn-video').classList.add('call-on');
-addVideoStream('me', localStream, myName + "(自分)", true);
-}
-addSysMessage(withVideo ? "📹 ビデオ通話を開始しました" : "🎤 音声通話を開始しました");
-if (isHost) {
-connections.forEach(c => { if (c.open) peer.call(c.peer, localStream); });
-} else if (hostConn && hostConn.open) {
-peer.call(br3d-on-${roomBin}-${roomHex}, localStream);
-}
-} catch (e) {
-alert("マイク/カメラの許可が必要です（ブラウザ設定を確認してください）。");
-}
-}
-function addVideoStream(id, stream, label, muted = false) {
-const bar = document.getElementById('video-bar');
-bar.style.display = 'flex';
-let box = document.getElementById('vid-' + id);
-if (!box) {
-box = document.createElement('div');
-box.className = 'vid-box'; box.id = 'vid-' + id;
-const v = document.createElement('video');
-v.autoplay = true; v.playsInline = true; v.muted = muted;
-const lbl = document.createElement('div');
-lbl.className = 'vid-label'; lbl.innerText = label;
-box.appendChild(v); box.appendChild(lbl);
-bar.appendChild(box);
-}
-box.querySelector('video').srcObject = stream;
-}
-function sendMessage(e) {
-e.preventDefault();
-const input = document.getElementById('chat-input');
-const text = input.value.trim();
-if (!text) return;
-addChatMessage(myName, text, true);
-broadcast({ type: 'chat', name: myName, text: text });
-input.value = '';
-}
-function broadcast(payload) {
-if (isHost) connections.forEach(c => { if (c.open) c.send(payload); });
-else if (hostConn && hostConn.open) hostConn.send(payload);
-}
-function addChatMessage(name, text, isMe) {
-const box = document.getElementById('messages');
-const div = document.createElement('div');
-div.className = msg ${isMe ? 'me' : 'other'};
-div.innerHTML = <div class="msg-name">${name}</div><div>${escapeHtml(text)}</div>;
-box.appendChild(div); box.scrollTop = box.scrollHeight;
-}
-function addSysMessage(text) {
-const box = document.getElementById('messages');
-const div = document.createElement('div');
-div.className = 'msg sys'; div.innerText = text;
-box.appendChild(div); box.scrollTop = box.scrollHeight;
-}
-function copyInviteLink() {
-const url = window.location.href;
-if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert("招待リンクをコピーしました！"));
-else prompt("このURLをコピーして送ってください:", url);
-}
-function escapeHtml(str) { return str.replace(/[&<>"']/g, m => ({ '&':'&', '<':'<', '>':'>', '"':'"', "'":''' }[m])); }
-function switchTab(tab) {
-document.getElementById('chat-view').style.display = tab === 'chat' ? 'flex' : 'none';
-document.getElementById('game-view').style.display = tab === 'game' ? 'block' : 'none';
-document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
-document.getElementById('tab-game').classList.toggle('active', tab === 'game');
-if (tab === 'game') setTimeout(onWindowResize, 50);
-}
-// カバンシステム (横6 × 縦12 マス)
-const BAG_W = 6, BAG_H = 12;
-const ITEM_SPECS = {
-flashlight: { name: "懐中電灯", w: 2, h: 8, color: "#ffd700" },
-almond:     { name: "アーモンド水", w: 1, h: 2, color: "#4da6ff" },
-bar:        { name: "エネルギーバー", w: 1, h: 3, color: "#ff9933" },
-juice:      { name: "ジュース", w: 3, h: 8, color: "#ff4d6d" }
-};
-let bagItems = [];
-function initBag() {
-bagItems = [];
-addItemToBag('flashlight');
-addItemToBag('almond');
-addItemToBag('bar');
-}
-function buildGridMap() {
-const grid = Array.from({ length: BAG_H }, () => Array(BAG_W).fill(null));
-bagItems.forEach(it => {
-for (let dy = 0; dy < it.h; dy++) {
-for (let dx = 0; dx < it.w; dx++) {
-if (grid[it.y + dy]) grid[it.y + dy][it.x + dx] = it;
-}
-}
-});
-return grid;
-}
-function addItemToBag(type) {
-const spec = ITEM_SPECS[type];
-const grid = buildGridMap();
-for (let y = 0; y <= BAG_H - spec.h; y++) {
-for (let x = 0; x <= BAG_W - spec.w; x++) {
-let fits = true;
-for (let dy = 0; dy < spec.h; dy++) {
-for (let dx = 0; dx < spec.w; dx++) {
-if (grid[y + dy][x + dx] !== null) fits = false;
-}
-}
-if (fits) {
-bagItems.push({ id: Math.random(), type, name: spec.name, x, y, w: spec.w, h: spec.h, color: spec.color });
-return true;
-}
-}
-}
-return false;
-}
-function openBag() { renderBag(); document.getElementById('bag-modal').style.display = 'flex'; }
-function closeBag() { document.getElementById('bag-modal').style.display = 'none'; }
-function renderBag() {
-const grid = buildGridMap();
-const gridEl = document.getElementById('bag-grid');
-gridEl.innerHTML = '';
-for (let y = 0; y < BAG_H; y++) {
-for (let x = 0; x < BAG_W; x++) {
-const cell = document.createElement('div');
-cell.className = 'bag-cell';
-const it = grid[y][x];
-if (it) {
-cell.style.background = it.color;
-cell.style.color = '#000';
-if (it.x === x && it.y === y) cell.innerText = it.name.slice(0, 2);
-}
-gridEl.appendChild(cell);
-}
-}
-const listEl = document.getElementById('bag-list');
-listEl.innerHTML = '';
-bagItems.forEach((it, idx) => {
-const row = document.createElement('div');
-row.className = 'bag-item-row';
-const actText = it.type === 'flashlight' ? (lightOn ? 'OFFにする' : 'ONにする') : '使う';
-row.innerHTML = <span>${it.name} (${it.w}×${it.h})</span> <div> <button onclick="useBagItem(${idx})" style="background:#d4c470;border:none;padding:3px 7px;border-radius:3px;font-weight:bold;">${actText}</button> <button onclick="dropBagItem(${idx})" style="background:#a33;color:#fff;border:none;padding:3px 6px;border-radius:3px;margin-left:3px;">捨てる</button> </div>;
-listEl.appendChild(row);
-});
-}
-function useBagItem(idx) {
-const it = bagItems[idx];
-if (!it) return;
-if (it.type === 'flashlight') {
-lightOn = !lightOn;
-if (flashlight) flashlight.visible = lightOn;
-showEvent(lightOn ? "🔦 懐中電灯を点けた" : "🔦 懐中電灯を消した");
-renderBag();
-return;
-}
-bagItems.splice(idx, 1);
-if (it.type === 'almond') { sanity = Math.min(100, sanity + 45); showEvent("💧アーモンド水で正気度+45！"); }
-else if (it.type === 'bar') { speedBoost = 8; showEvent("🍫エネルギーバーで8秒間ダッシュ！"); }
-else if (it.type === 'juice') { sanity = Math.min(100, sanity + 25); speedBoost = 4; showEvent("🧃ジュースで正気度+25＆加速！"); }
-renderBag();
-}
-function dropBagItem(idx) { bagItems.splice(idx, 1); renderBag(); }
-// 3Dバックルーム（10階層・3999ゴール・敵・パソコン・スティック操作）
-const SIZE = 61, CELL = 4;
-const LEVELS = [
-{ name: "Level 0 (ロビー)", wall: 0x9e8f47, floor: 0x4a411c, fog: 0x1a170a },
-{ name: "Level 1 (居住可能区域)", wall: 0x6e6e6e, floor: 0x2b2b2b, fog: 0x111111 },
-{ name: "Level 2 (パイプの悪夢)", wall: 0x5c3a28, floor: 0x24160e, fog: 0x120a06 },
-{ name: "Level 3 (発電所)", wall: 0x80532b, floor: 0x332010, fog: 0x170e07 },
-{ name: "Level 4 (廃オフィス)", wall: 0x6c7c8c, floor: 0x293038, fog: 0x101417 },
-{ name: "Level 6 (消灯・暗闇)", wall: 0x222222, floor: 0x0a0a0a, fog: 0x000000 },
-{ name: "Level 11 (終わらない都市)", wall: 0x427aa1, floor: 0x1a3242, fog: 0x0b1720 },
-{ name: "Level 37 (プールルーム)", wall: 0x38c9b9, floor: 0x12544d, fog: 0x072623 },
-{ name: "Level 94 (モーション)", wall: 0x536e2c, floor: 0x212e11, fog: 0x0e1407 },
-{ name: "Level 3999 (真のエンディング)", wall: 0xd95b96, floor: 0x47192f, fog: 0x1f0a14 }
+// 3Dゲーム (10階層/3999/敵/左右スティック)
+const SZ=61,CL=4,LVS=[
+{n:"Level 0 (ロビー)",w:0x9e8f47,f:0x4a411c,fg:0x1a170a},{n:"Level 1 (居住区)",w:0x6e6e6e,f:0x2b2b2b,fg:0x111111},
+{n:"Level 2 (パイプ)",w:0x5c3a28,f:0x24160e,fg:0x120a06},{n:"Level 3 (発電所)",w:0x80532b,f:0x332010,fg:0x170e07},
+{n:"Level 4 (オフィス)",w:0x6c7c8c,f:0x293038,fg:0x101417},{n:"Level 6 (消灯)",w:0x222222,f:0x0a0a0a,fg:0x000000},
+{n:"Level 11 (都市)",w:0x427aa1,f:0x1a3242,fg:0x0b1720},{n:"Level 37 (プール)",w:0x38c9b9,f:0x12544d,fg:0x072623},
+{n:"Level 94 (モーション)",w:0x536e2c,f:0x212e11,fg:0x0e1407},{n:"Level 3999 (脱出)",w:0xd95b96,f:0x47192f,fg:0x1f0a14}
 ];
-let scene, camera, renderer, flashlight, levelGroup;
-let currentLv = 0, maze = [], yaw = 0, pitch = 0, sanity = 100, lightOn = true, speedBoost = 0;
-let unlockedMapTier = 0, currentMapMode = 0;
-let entities = [], mapItems = [], exitPos = null;
-const stickL = { x: 0, y: 0 }, stickR = { x: 0, y: 0 };
-const keys = {};
-function setupSticks() {
-bindStick('stick-left', 'knob-left', (nx, ny) => { stickL.x = nx; stickL.y = ny; });
-bindStick('stick-right', 'knob-right', (nx, ny) => { stickR.x = nx; stickR.y = ny; });
+let scene,cam,ren,fl,lGrp,curLv=0,maze=[],yaw=0,pitch=0,sanity=100,lightOn=1,spdB=0,mapTier=0,mapMode=0,ents=[],items=[],exPos=null;
+const sL={x:0,y:0},sR={x:0,y:0},keys={};
+function initSticks(){
+bindS('sl','kl',(x,y)=>{sL.x=x;sL.y=y;});bindS('sr','kr',(x,y)=>{sR.x=x;sR.y=y;});
 }
-function bindStick(zoneId, knobId, onMove) {
-const zone = document.getElementById(zoneId);
-const knob = document.getElementById(knobId);
-const maxR = 32;
-let activeId = null;
-const update = (clientX, clientY) => {
-const rect = zone.getBoundingClientRect();
-const cx = rect.left + rect.width / 2;
-const cy = rect.top + rect.height / 2;
-let dx = clientX - cx, dy = clientY - cy;
-const dist = Math.hypot(dx, dy);
-if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-knob.style.transform = translate(${dx}px, ${dy}px);
-onMove(dx / maxR, dy / maxR);
-};
-const reset = () => { activeId = null; knob.style.transform = translate(0px, 0px); onMove(0, 0); };
-zone.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; activeId = t.identifier; update(t.clientX, t.clientY); });
-zone.addEventListener('touchmove', e => { e.preventDefault(); for (let t of e.changedTouches) if (t.identifier === activeId) update(t.clientX, t.clientY); });
-zone.addEventListener('touchend', e => { for (let t of e.changedTouches) if (t.identifier === activeId) reset(); });
-zone.addEventListener('mousedown', e => { activeId = 'mouse'; update(e.clientX, e.clientY); });
-window.addEventListener('mousemove', e => { if (activeId === 'mouse') update(e.clientX, e.clientY); });
-window.addEventListener('mouseup', () => { if (activeId === 'mouse') reset(); });
+function bindS(zid,kid,cb){
+const z=document.getElementById(zid),k=document.getElementById(kid);let aid=null;
+const upd=(cx,cy)=>{const r=z.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>32){dx=dx/d32;dy=dy/d32;}k.style.transform=translate(${dx}px,${dy}px);cb(dx/32,dy/32);};
+const rst=()=>{aid=null;k.style.transform='translate(0,0)';cb(0,0);};
+z.ontouchstart=e=>{e.preventDefault();aid=e.changedTouches[0].identifier;upd(e.changedTouches[0].clientX,e.changedTouches[0].clientY);};
+z.ontouchmove=e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===aid)upd(t.clientX,t.clientY);};
+z.ontouchend=e=>{for(let t of e.changedTouches)if(t.identifier===aid)rst();};
+z.onmousedown=e=>{aid='m';upd(e.clientX,e.clientY);};
+window.addEventListener('mousemove',e=>{if(aid==='m')upd(e.clientX,e.clientY);});
+window.addEventListener('mouseup',()=>{if(aid==='m')rst();});
 }
-function init3D() {
-if (renderer || typeof THREE === 'undefined') return;
-exitPos = new THREE.Vector3();
-const container = document.getElementById('three-container');
-scene = new THREE.Scene();
-camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 80);
-renderer = new THREE.WebGLRenderer({ antialias: false });
-renderer.setSize(window.innerWidth, window.innerHeight);
-container.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff, 0.25));
-flashlight = new THREE.SpotLight(0xffffff, 1.8, 28, Math.PI / 4.5, 0.5, 1);
-camera.add(flashlight); camera.add(flashlight.target);
-flashlight.target.position.set(0, 0, -1);
-scene.add(camera);
-levelGroup = new THREE.Group();
-scene.add(levelGroup);
-window.addEventListener('resize', onWindowResize);
-animate();
+function init3D(){
+if(ren||typeof THREE==='undefined')return;
+exPos=new THREE.Vector3();const c=document.getElementById('tbox');
+scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,80);
+ren=new THREE.WebGLRenderer({antialias:false});ren.setSize(innerWidth,innerHeight);c.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.25));
+fl=new THREE.SpotLight(0xffffff,1.8,28,Math.PI/4.5,0.5,1);cam.add(fl);cam.add(fl.target);fl.target.position.set(0,0,-1);scene.add(cam);
+lGrp=new THREE.Group();scene.add(lGrp);window.addEventListener('resize',onRes);loop();
 }
-function onWindowResize() {
-const c = document.getElementById('three-container');
-if (!renderer || !c.clientWidth) return;
-camera.aspect = c.clientWidth / c.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(c.clientWidth, c.clientHeight);
+function onRes(){const c=document.getElementById('tbox');if(!ren||!c.clientWidth)return;cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix();ren.setSize(c.clientWidth,c.clientHeight);}
+function genMaze(){
+const m=Array.from({length:SZ},()=>Array(SZ).fill(1));
+function cv(x,y){m[y][x]=0;[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5).forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx>0&&nx<SZ-1&&ny>0&&ny<SZ-1&&m[ny][nx]===1){m[y+dy/2][x+dx/2]=0;cv(nx,ny);}});}
+cv(1,1);for(let i=0;i<45;i++)m[Math.floor(Math.random()(SZ-4))+2][Math.floor(Math.random()(SZ-4))+2]=0;
+m[SZ-2][SZ-2]=2;return m;
 }
-function generateMaze60() {
-const m = Array.from({ length: SIZE }, () => Array(SIZE).fill(1));
-function carve(x, y) {
-m[y][x] = 0;
-const dirs = [[0,-2],[2,0],[0,2],[-2,0]].sort(() => Math.random() - 0.5);
-for (let [dx, dy] of dirs) {
-const nx = x + dx, ny = y + dy;
-if (nx > 0 && nx < SIZE - 1 && ny > 0 && ny < SIZE - 1 && m[ny][nx] === 1) {
-m[y + dy/2][x + dx/2] = 0;
-carve(nx, ny);
+function loadLv(idx){
+if(!scene)return;curLv=idx;const lv=LVS[idx];
+scene.fog=new THREE.FogExp2(lv.fg,idx===5?0.11:0.065);
+while(lGrp.children.length)lGrp.remove(lGrp.children[0]);
+maze=genMaze();cam.position.set(CL,1.7,CL);yaw=Math.PI;pitch=0;ents=[];items=[];
+const flr=new THREE.Mesh(new THREE.PlaneGeometry(SZCL,SZCL),new THREE.MeshStandardMaterial({color:lv.f}));
+flr.rotation.x=-Math.PI/2;flr.position.set(SZCL/2-CL/2,0,SZCL/2-CL/2);lGrp.add(flr);
+const wg=new THREE.BoxGeometry(CL,3.8,CL),wm=new THREE.MeshStandardMaterial({color:lv.w});
+for(let z=0;z<SZ;z++)for(let x=0;x<SZ;x++){
+if(maze[z][x]===1){const w=new THREE.Mesh(wg,wm);w.position.set(xCL,1.9,zCL);lGrp.add(w);}
+else if(maze[z][x]===2){const ex=new THREE.Mesh(new THREE.BoxGeometry(1.5,3.5,1.5),new THREE.MeshBasicMaterial({color:0x00ff44}));ex.position.set(xCL,1.75,zCL);lGrp.add(ex);exPos.copy(ex.position);}
 }
+putObj('map1',0xffff00,15,15);putObj('map2',0xff8800,39,39);
+if(!hasPC){putPC(5,5);putPC(25,15);putPC(45,45);}
+['almond','bar','juice'].forEach((t,i)=>{for(let k=0;k<5;k++){const p=rndFlr();putObj(t,0x4da6ff,p.x,p.z);}});
+for(let i=0;i<Math.min(7,2+Math.floor(idx/2));i++){
+const p=rndFlr(14),em=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,2.6,8),new THREE.MeshBasicMaterial({color:0xff2222}));
+em.position.set(p.xCL,1.3,p.zCL);lGrp.add(em);ents.push({m:em,d:Math.floor(Math.random()4),t:0});
 }
+document.getElementById('lban').innerText=${idx+1}/10: ${lv.n};updMlbl();ev(${lv.n} に到達！);
 }
-carve(1, 1);
-for (let i = 0; i < 45; i++) {
-const rx = Math.floor(Math.random() * (SIZE - 4)) + 2;
-const ry = Math.floor(Math.random() * (SIZE - 4)) + 2;
-m[ry][rx] = 0;
-}
-m[SIZE - 2][SIZE - 2] = 2;
-return m;
-}
-function loadLevel(lvIdx) {
-if (!scene) return;
-currentLv = lvIdx;
-const lv = LEVELS[lvIdx];
-scene.fog = new THREE.FogExp2(lv.fog, lvIdx === 5 ? 0.11 : 0.065);
-while (levelGroup.children.length > 0) levelGroup.remove(levelGroup.children[0]);
-maze = generateMaze60();
-camera.position.set(1 * CELL, 1.7, 1 * CELL);
-yaw = Math.PI; pitch = 0;
-entities = []; mapItems = [];
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * CELL, SIZE * CELL), new THREE.MeshStandardMaterial({ color: lv.floor }));
-floor.rotation.x = -Math.PI / 2;
-floor.position.set((SIZE * CELL)/2 - CELL/2, 0, (SIZE * CELL)/2 - CELL/2);
-levelGroup.add(floor);
-const wallGeo = new THREE.BoxGeometry(CELL, 3.8, CELL);
-const wallMat = new THREE.MeshStandardMaterial({ color: lv.wall });
-for (let z = 0; z < SIZE; z++) {
-for (let x = 0; x < SIZE; x++) {
-if (maze[z][x] === 1) {
-const w = new THREE.Mesh(wallGeo, wallMat);
-w.position.set(x * CELL, 1.9, z * CELL);
-levelGroup.add(w);
-} else if (maze[z][x] === 2) {
-const exitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.5, 1.5), new THREE.MeshBasicMaterial({ color: 0x00ff44 }));
-exitMesh.position.set(x * CELL, 1.75, z * CELL);
-levelGroup.add(exitMesh);
-exitPos.copy(exitMesh.position);
-}
-}
-}
-placeObject('map1', 0xffff00, 15, 15);
-placeObject('map2', 0xff8800, 39, 39);
-if (!hasPC) {
-placePC(5, 5);
-placePC(25, 15);
-placePC(45, 45);
-}
-const supplyTypes = ['almond', 'bar', 'juice'];
-for (let i = 0; i < 14; i++) {
-const pos = getRandomFloor();
-placeObject(supplyTypes[i % 3], 0x4da6ff, pos.x, pos.z);
-}
-const enemyCount = Math.min(7, 2 + Math.floor(lvIdx / 2));
-for (let i = 0; i < enemyCount; i++) {
-const pos = getRandomFloor(14);
-const em = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.6, 8), new THREE.MeshBasicMaterial({ color: 0xff2222 }));
-em.position.set(pos.x * CELL, 1.3, pos.z * CELL);
-levelGroup.add(em);
-entities.push({ mesh: em, dir: Math.floor(Math.random() * 4), timer: 0 });
-}
-document.getElementById('level-banner').innerText = ${lvIdx + 1}/10: ${lv.name};
-updateMapLabel();
-showEvent(${lv.name} に到達！パソコン(💻)やEXITを探せ！);
-}
-function getRandomFloor(minDist = 5) {
-while (true) {
-const x = Math.floor(Math.random() * (SIZE - 2)) + 1;
-const z = Math.floor(Math.random() * (SIZE - 2)) + 1;
-if (maze[z][x] === 0 && Math.hypot(x - 1, z - 1) >= minDist) return { x, z };
-}
-}
-function placeObject(type, color, gx, gz) {
-while (maze[gz] && maze[gz][gx] !== 0) { gx = (gx + 1) % (SIZE - 2) + 1; }
-const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), new THREE.MeshBasicMaterial({ color }));
-mesh.position.set(gx * CELL, 0.8, gz * CELL);
-levelGroup.add(mesh);
-mapItems.push({ type, mesh, got: false });
-}
-function placePC(gx, gz) {
-while (maze[gz] && maze[gz][gx] !== 0) { gx = (gx + 1) % (SIZE - 2) + 1; }
-const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.7), new THREE.MeshBasicMaterial({ color: 0x00ffff }));
-mesh.position.set(gx * CELL, 0.7, gz * CELL);
-levelGroup.add(mesh);
-mapItems.push({ type: 'pc', mesh, got: false });
-}
-function updateRemotePlayer(data) {
-if (data.lv !== currentLv) {
-if (remotePlayers[data.id]) remotePlayers[data.id].visible = false;
+function rndFlr(md=5){while(1){const x=Math.floor(Math.random()(SZ-2))+1,z=Math.floor(Math.random()(SZ-2))+1;if(maze[z][x]===0&&Math.hypot(x-1,z-1)>=md)return{x,z};}}
+function putObj(tp,c,gx,gz){while(maze[gz]&&maze[gz][gx]!==0)gx=(gx+1)%(SZ-2)+1;const m=new THREE.Mesh(new THREE.OctahedronGeometry(.45),new THREE.MeshBasicMaterial({color:c}));m.position.set(gxCL,.8,gzCL);lGrp.add(m);items.push({tp,m,got:0});}
+function putPC(gx,gz){while(maze[gz]&&maze[gz][gx]!==0)gx=(gx+1)%(SZ-2)+1;const m=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.7),new THREE.MeshBasicMaterial({color:0x00ffff}));m.position.set(gxCL,.7,gz*CL);lGrp.add(m);items.push({tp:'pc',m,got:0});}
+function updRem(d){if(d.lv!==curLv){if(remP[d.id])remP[d.id].visible=0;return;}let m=remP[d.id];if(!m){m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.8,8),new THREE.MeshBasicMaterial({color:0x00ffff}));scene.add(m);remP[d.id]=m;}m.visible=1;m.position.set(d.x,.9,d.z);}
+function cycMap(){if(!mapTier){ev("地図未入手(黄色い結晶を探そう)");return;}mapMode=(mapMode+1)%(mapTier+1);updMlbl();}
+function updMlbl(){document.getElementById('mlbl').innerText=${["🗺️レーダー","🗺️地形図","🧭完全GPS"][mapMode]}(${mapTier+1}/3);}
+function act(){
+if(exPos&&cam.position.distanceTo(exPos)<3.5){
+if(curLv<LVS.length-1){const m=🚪 ${myName} が ${LVS[curLv].n} を突破！;sys(m);bcast({t:'sys',txt:m});loadLv(curLv+1);}
+else{const m=🎉 ${myName} が【Level 3999】から脱出しました！！;sys(m);bcast({t:'sys',txt:m});alert("Level 3999脱出おめでとう！");sanity=100;loadLv(0);tab('c');}
 return;
 }
-let mesh = remotePlayers[data.id];
-if (!mesh) {
-mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 8), new THREE.MeshBasicMaterial({ color: 0x00ffff }));
-scene.add(mesh);
-remotePlayers[data.id] = mesh;
-}
-mesh.visible = true;
-mesh.position.set(data.x, 0.9, data.z);
-}
-function cycleMapMode() {
-if (unlockedMapTier === 0) { showEvent("まだ地図を拾っていない！（黄色い結晶を探そう）"); return; }
-currentMapMode = (currentMapMode + 1) % (unlockedMapTier + 1);
-updateMapLabel();
-}
-function updateMapLabel() {
-const names = ["🗺️周囲レーダー", "🗺️全体地形マップ", "🧭完全GPSマップ"];
-document.getElementById('map-mode-label').innerText = ${names[currentMapMode]} (${unlockedMapTier + 1}/3);
-}
-function interact() {
-if (exitPos && camera.position.distanceTo(exitPos) < 3.5) {
-if (currentLv < LEVELS.length - 1) {
-const msg = 🚪 ${myName} が ${LEVELS[currentLv].name} を突破！次へ進みます！;
-addSysMessage(msg); broadcast({ type: 'sys', text: msg });
-loadLevel(currentLv + 1);
-} else {
-const msg = 🎉🎊 ${myName} が【Level 3999】に到達し現実世界へ脱出しました！！;
-addSysMessage(msg); broadcast({ type: 'sys', text: msg });
-alert("おめでとうございます！Level 3999から現実世界へ帰還しました！");
-sanity = 100; loadLevel(0); switchTab('chat');
-}
+for(let it of items)if(!it.got&&cam.position.distanceTo(it.m.position)<2.8){
+if(it.tp==='pc'){it.got=1;it.m.visible=0;hasPC=1;document.getElementById('bbgm').style.display='inline-block';sys(💻 ${myName} がパソコンを拾いBGM解放！);ev("💻パソコン入手！上部🎵BGMから再生可能");}
+else if(it.tp==='map1'||it.tp==='map2'){it.got=1;it.m.visible=0;mapTier=Math.min(2,mapTier+1);mapMode=mapTier;updMlbl();ev("🗺️地図が進化した！");}
+else{if(addBag(it.tp)){it.got=1;it.m.visible=0;ev(🎒${SPECS[it.tp].n}をカバンに入れた);}else ev("⚠️カバン(6×12)が満杯！");}
 return;
 }
-for (let it of mapItems) {
-if (!it.got && camera.position.distanceTo(it.mesh.position) < 2.8) {
-if (it.type === 'pc') {
-it.got = true; it.mesh.visible = false;
-hasPC = true;
-document.getElementById('btn-bgm').style.display = 'inline-block';
-addSysMessage(💻 ${myName} がパソコンを拾い、音楽プレイヤー（🎵BGM）を解放しました！);
-showEvent("💻 パソコンを入手！上部の「🎵BGM」から音楽を流せます！");
-} else if (it.type === 'map1' || it.type === 'map2') {
-it.got = true; it.mesh.visible = false;
-unlockedMapTier = Math.min(2, unlockedMapTier + 1);
-currentMapMode = unlockedMapTier;
-updateMapLabel();
-showEvent("🗺️ 新しい地図を入手！右上マップが進化した！");
-} else {
-if (addItemToBag(it.type)) {
-it.got = true; it.mesh.visible = false;
-showEvent(🎒 ${ITEM_SPECS[it.type].name} をカバンに詰めた！);
-} else {
-showEvent("⚠️ カバン（6×12）に入りきらない！不要な物を捨てよう");
+ev("近くに何もない");
 }
-}
-return;
-}
-}
-showEvent("近くに調べられるものはない");
-}
-function showEvent(txt) {
-const el = document.getElementById('event-msg');
-el.innerText = txt; el.style.display = 'block';
-setTimeout(() => { if (el.innerText === txt) el.style.display = 'none'; }, 3000);
-}
-function canMove(nx, nz) {
-const m = 0.7;
-for (let [px, pz] of [[nx-m,nz-m],[nx+m,nz-m],[nx-m,nz+m],[nx+m,nz+m]]) {
-const gx = Math.round(px / CELL), gz = Math.round(pz / CELL);
-if (maze[gz] && maze[gz][gx] === 1) return false;
-}
-return true;
-}
-document.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
-document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-let lastTime = performance.now(), syncTimer = 0;
-function animate() {
-requestAnimationFrame(animate);
-const now = performance.now();
-const dt = Math.min(0.1, (now - lastTime) / 1000);
-lastTime = now;
-if (document.getElementById('game-view').style.display !== 'block') return;
-let rotX = stickR.x + (keys['arrowright'] ? 1 : 0) - (keys['arrowleft'] ? 1 : 0);
-let rotY = stickR.y;
-yaw -= rotX * 2.4 * dt;
-pitch = Math.max(-0.8, Math.min(0.8, pitch - rotY * 1.8 * dt));
-camera.rotation.order = 'YXZ';
-camera.rotation.y = yaw;
-camera.rotation.x = pitch;
-const spd = (speedBoost > 0 ? 11.0 : 6.5) * dt;
-if (speedBoost > 0) speedBoost = Math.max(0, speedBoost - dt);
-const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-const rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-let moveF = -stickL.y + (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0);
-let moveR = stickL.x + (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
-let mv = new THREE.Vector3().addScaledVector(fwd, moveF).addScaledVector(rgt, moveR);
-if (mv.length() > 0) {
-if (mv.length() > 1) mv.normalize();
-mv.multiplyScalar(spd);
-if (canMove(camera.position.x + mv.x, camera.position.z)) camera.position.x += mv.x;
-if (canMove(camera.position.x, camera.position.z + mv.z)) camera.position.z += mv.z;
-}
-syncTimer += dt;
-if (syncTimer > 0.2 && peer) {
-syncTimer = 0;
-broadcast({ type: 'pos', id: peer.id, lv: currentLv, x: camera.position.x, z: camera.position.z });
-}
-const dirs = [[0,1],[-1,0],[1,0],[0,-1]];
-entities.forEach(en => {
-en.timer -= dt;
-if (en.timer <= 0) { en.dir = Math.floor(Math.random() * 4); en.timer = 2 + Math.random() * 2; }
-const [dx, dz] = dirs[en.dir];
-const nx = en.mesh.position.x + dx * 3.8 * dt;
-const nz = en.mesh.position.z + dz * 3.8 * dt;
-if (canMove(nx, nz)) { en.mesh.position.x = nx; en.mesh.position.z = nz; }
-else { en.dir = (en.dir + 1) % 4; }
-if (camera.position.distanceTo(en.mesh.position) < 2.2) {
-sanity = Math.max(0, sanity - 25 * dt);
-showEvent("⚠️ 敵（エンティティ）に襲われている！逃げろ！");
-}
+function ev(t){const e=document.getElementById('evmsg');e.innerText=t;e.style.display='block';setTimeout(()=>{if(e.innerText===t)e.style.display='none';},2800);}
+function canMv(nx,nz){for(let[px,pz]of[[nx-.7,nz-.7],[nx+.7,nz-.7],[nx-.7,nz+.7],[nx+.7,nz+.7]]){const gx=Math.round(px/CL),gz=Math.round(pz/CL);if(maze[gz]&&maze[gz][gx]===1)return 0;}return 1;}
+onkeydown=e=>keys[e.key.toLowerCase()]=1;onkeyup=e=>keys[e.key.toLowerCase()]=0;
+let lt=performance.now(),st=0;
+function loop(){
+requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
+if(document.getElementById('gview').style.display!=='block')return;
+let rx=sR.x+(keys['arrowright']?1:0)-(keys['arrowleft']?1:0);
+yaw-=rx2.4dt;pitch=Math.max(-.8,Math.min(.8,pitch-sR.y1.8dt));
+cam.rotation.order='YXZ';cam.rotation.y=yaw;cam.rotation.x=pitch;
+const spd=(spdB>0?11:6.5)dt;if(spdB>0)spdB=Math.max(0,spdB-dt);
+const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rgt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+let mf=-sL.y+(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),mr=sL.x+(keys['d']?1:0)-(keys['a']?1:0);
+let mv=new THREE.Vector3().addScaledVector(fwd,mf).addScaledVector(rgt,mr);
+if(mv.length()>0){if(mv.length()>1)mv.normalize();mv.multiplyScalar(spd);if(canMv(cam.position.x+mv.x,cam.position.z))cam.position.x+=mv.x;if(canMv(cam.position.x,cam.position.z+mv.z))cam.position.z+=mv.z;}
+st+=dt;if(st>.2&&peer){st=0;bcast({t:'pos',id:peer.id,lv:curLv,x:cam.position.x,z:cam.position.z});}
+const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ents.forEach(en=>{
+en.t-=dt;if(en.t<=0){en.d=Math.floor(Math.random()4);en.t=2+Math.random()2;}
+const[dx,dz]=dirs[en.d],nx=en.m.position.x+dx3.8dt,nz=en.m.position.z+dz3.8dt;
+if(canMv(nx,nz)){en.m.position.x=nx;en.m.position.z=nz;}else en.d=(en.d+1)%4;
+if(cam.position.distanceTo(en.m.position)<2.2){sanity=Math.max(0,sanity-25dt);ev("⚠️敵に襲われている！逃げろ！");}
 });
-sanity = Math.max(0, sanity - (lightOn ? 0.35 : 1.2) * dt);
-document.getElementById('sanity-fill').style.width = sanity + '%';
-if (sanity <= 0) { alert("正気度を失った… Level 0からやり直しになります。"); sanity = 100; loadLevel(0); }
-drawMiniMap();
-renderer.render(scene, camera);
+sanity=Math.max(0,sanity-(lightOn?.35:1.2)dt);document.getElementById('sfill').style.width=sanity+'%';
+if(sanity<=0){alert("正気度を失った…Level 0へ戻ります");sanity=100;loadLv(0);}
+drawMap();ren.render(scene,cam);
 }
-function drawMiniMap() {
-const cvs = document.getElementById('miniMap');
-const ctx = cvs.getContext('2d');
-ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cvs.width, cvs.height);
-const px = Math.round(camera.position.x / CELL), pz = Math.round(camera.position.z / CELL);
-if (currentMapMode === 0) {
-const r = 6, tile = cvs.width / (r * 2 + 1);
-for (let dz = -r; dz <= r; dz++) {
-for (let dx = -r; dx <= r; dx++) {
-const gx = px + dx, gz = pz + dz;
-if (maze[gz] && maze[gz][gx] !== undefined) {
-ctx.fillStyle = maze[gz][gx] === 1 ? '#665c2e' : maze[gz][gx] === 2 ? '#00ff44' : '#222';
-ctx.fillRect((dx + r) * tile, (dz + r) * tile, tile, tile);
-}
-}
-}
-ctx.fillStyle = '#ffcc00'; ctx.fillRect(r * tile, r * tile, tile, tile);
-} else {
-const tile = cvs.width / SIZE;
-for (let z = 0; z < SIZE; z++) {
-for (let x = 0; x < SIZE; x++) {
-ctx.fillStyle = maze[z][x] === 1 ? '#554d26' : maze[z][x] === 2 ? '#00ff44' : '#181818';
-ctx.fillRect(x * tile, z * tile, tile, tile);
-}
-}
-if (currentMapMode === 2) {
-mapItems.forEach(it => {
-if (!it.got) {
-ctx.fillStyle = it.type === 'pc' ? '#00ffff' : '#4da6ff';
-ctx.fillRect((it.mesh.position.x/CELL)*tile, (it.mesh.position.z/CELL)*tile, 3, 3);
-}
-});
-entities.forEach(en => { ctx.fillStyle = '#ff2222'; ctx.fillRect((en.mesh.position.x/CELL)*tile, (en.mesh.position.z/CELL)*tile, 3, 3); });
-}
-ctx.fillStyle = '#ffcc00'; ctx.fillRect(px * tile - 1, pz * tile - 1, 4, 4);
+function drawMap(){
+const c=document.getElementById('mmap'),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+const px=Math.round(cam.position.x/CL),pz=Math.round(cam.position.z/CL);
+if(mapMode===0){
+const r=6,tl=c.width/(r2+1);
+for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const gx=px+dx,gz=pz+dz;if(maze[gz]&&maze[gz][gx]!==undefined){x.fillStyle=maze[gz][gx]===1?'#665c2e':maze[gz][gx]===2?'#00ff44':'#222';x.fillRect((dx+r)tl,(dz+r)tl,tl,tl);}}
+x.fillStyle='#fc0';x.fillRect(rtl,rtl,tl,tl);
+}else{
+const tl=c.width/SZ;
+for(let z=0;z<SZ;z++)for(let xx=0;xx<SZ;xx++){x.fillStyle=maze[z][xx]===1?'#554d26':maze[z][xx]===2?'#00ff44':'#181818';x.fillRect(xxtl,ztl,tl,tl);}
+if(mapMode===2){items.forEach(it=>{if(!it.got){x.fillStyle=it.tp==='pc'?'#0ff':'#4da6ff';x.fillRect(it.m.position.x/CLtl,it.m.position.z/CLtl,3,3);}});ents.forEach(en=>{x.fillStyle='#f22';x.fillRect(en.m.position.x/CLtl,en.m.position.z/CLtl,3,3);});}
+x.fillStyle='#fc0';x.fillRect(pxtl-1,pztl-1,4,4);
 }
 }
