@@ -1,316 +1,193 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Backrooms 3D Online</title>
-<script src="https://unpkg.com"></script>
-<script src="https://cloudflare.com"></script>
-<style>
-*{box-sizing:border-box;font-family:sans-serif;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100dvh;background:#14120a;color:#fff;display:flex;flex-direction:column;overflow:hidden}
-#login{position:fixed;inset:0;background:#14120a;z-index:200;display:flex;align-items:center;justify-content:center;padding:15px}
-.card{background:#262212;border:2px solid #d4c470;border-radius:10px;padding:16px;width:100%;max-width:350px}
-h2{color:#e6d67e;margin:0 0 8px;text-align:center;font-size:18px}
-label{display:block;font-size:12px;color:#ccc;margin-top:8px}
-input[type=text]{width:100%;padding:8px;margin-top:4px;border-radius:5px;border:1px solid #888;background:#000;color:#fff;font-size:15px;user-select:text;-webkit-user-select:text}
-.btn{width:100%;padding:10px;margin-top:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
-.p{background:#d4c470;color:#14120a}.s{background:#3a3a3a;color:#fff}
-.err{color:#ff6666;font-size:12px;margin-top:4px}
-header{background:#262212;border-bottom:2px solid #d4c470;padding:calc(4px + env(safe-area-inset-top)) 6px 4px;display:flex;justify-content:space-between;align-items:center;z-index:20}
-.rinfo{font-size:10px;color:#e6d67e;line-height:1.2}
-.tabs{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
-.tbtn{padding:5px 6px;border:1px solid #d4c470;background:#14120a;color:#e6d67e;border-radius:4px;font-size:11px;cursor:pointer}
-.tbtn.act{background:#d4c470;color:#14120a;font-weight:bold}
-.tbtn.on{background:#2e8b57;color:#fff;border-color:#4dff4d}
-#apanel{display:none;background:#1f1b0e;border-bottom:2px solid #d4c470;padding:6px;z-index:19}
-#adrop{border:2px dashed #d4c470;border-radius:6px;padding:6px;text-align:center;background:#14120a;cursor:pointer;font-size:11px;color:#e6d67e}
-.actrls{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px;font-size:11px;flex-wrap:wrap}
-.mbtn{padding:3px 6px;border:1px solid #888;background:#222;color:#ccc;border-radius:4px;font-size:10px;cursor:pointer}
-.mbtn.sel{background:#d4c470;color:#14120a;font-weight:bold}
-main{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
-#cview{display:flex;flex-direction:column;height:100%}
-#vbar{display:none;background:#000;padding:4px;gap:5px;overflow-x:auto;border-bottom:1px solid #555;height:100px}
-.vbox{position:relative;height:100%;aspect-ratio:4/3;background:#222;border:1px solid #d4c470;border-radius:4px;overflow:hidden}
-.vbox video{width:100%;height:100%;object-fit:cover}
-.vlbl{position:absolute;bottom:2px;left:4px;font-size:9px;background:rgba(0,0,0,.6);padding:1px 3px}
-#msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;user-select:text;-webkit-user-select:text}
-.msg{max-width:85%;padding:6px 9px;border-radius:8px;font-size:13px;word-break:break-all}
-.sys{align-self:center;background:rgba(255,255,255,.12);color:#e6d67e;font-size:11px;text-align:center}
-.oth{align-self:flex-start;background:#333}.me{align-self:flex-end;background:#544b1e;border:1px solid #d4c470}
-.mname{font-size:10px;color:#bbb;margin-bottom:2px}
-#cform{display:flex;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#222;gap:4px}
-#cinput{flex:1;margin:0;padding:7px;font-size:14px}
-#gview{display:none;position:relative;width:100%;height:100%;background:#000;overflow:hidden}
-#tbox{position:absolute;inset:0}
-#htop{position:absolute;top:6px;left:6px;z-index:5;pointer-events:none}
-.lv{background:rgba(0,0,0,.75);border:1px solid #d4c470;padding:3px 7px;font-size:11px;color:#e6d67e;font-weight:bold;border-radius:4px;margin-bottom:3px}
-.sbox{width:100px;height:9px;background:#333;border:1px solid #fff}
-#sfill{width:100%;height:100%;background:#4da6ff}
-#evmsg{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);border:1px solid #fc0;color:#fc0;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:bold;text-align:center;display:none;z-index:8;pointer-events:none;width:80%;max-width:290px}
-#mbox{position:absolute;top:6px;right:6px;z-index:6;background:rgba(0,0,0,.85);border:2px solid #d4c470;border-radius:6px;padding:2px;text-align:center;cursor:pointer}
-#mlbl{font-size:9px;color:#e6d67e}
-#hact{position:absolute;bottom:calc(125px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
-.pill{background:rgba(38,34,18,.92);border:1px solid #d4c470;color:#fff;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer}
-.pill.gr{background:rgba(30,85,30,.92);border-color:#4dff4d}
-.stick{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(212,196,112,.5);z-index:6;touch-action:none}
-#sl{left:12px}#sr{right:12px}
-.knob{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(212,196,112,.8);pointer-events:none}
-#bmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:150;align-items:center;justify-content:center;padding:10px}
-.bpanel{background:#262212;border:2px solid #d4c470;border-radius:8px;padding:10px;width:100%;max-width:330px;max-height:90dvh;overflow-y:auto;text-align:center}
-#bgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:#111;border:2px solid #888;padding:3px;margin:6px auto;width:200px}
-.bcell{width:30px;height:22px;background:#222;border:1px solid #333;font-size:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.brow{display:flex;justify-content:space-between;align-items:center;background:#1a180d;padding:4px 6px;border:1px solid #555;border-radius:4px;font-size:11px;margin-top:4px}
-</style>
-</head>
-<body>
-<div id="login"><div class="card">
-  <h2>🟨 Backrooms 3D Online</h2>
-  <label>ニックネーム</label><input type="text" id="uname" placeholder="なまえ" maxlength="10">
-  <label>部屋ID（2進数・最大5桁 / 0と1）</label><input type="text" id="bpass" placeholder="例: 10110" maxlength="5" inputmode="numeric">
-  <label>パスワード（16進数・5桁 / 0〜9,A〜F）</label><input type="text" id="hpass" placeholder="例: 3A9F2" maxlength="5" style="text-transform:uppercase">
-  <div id="lerr" class="err"></div>
-  <button class="btn p" onclick="join()">この部屋に入る</button>
-  <button class="btn s" onclick="randRoom()">新しく部屋を作る（自動発行）</button>
-</div></div>
-
-<header>
-  <div class="rinfo" id="rdisp">ID:---<br>PASS:---</div>
-  <div class="tabs">
-    <button class="tbtn act" id="tc" onclick="tab('c')">💬チャット</button>
-    <button class="tbtn" id="tg" onclick="tab('g')">🔦3D</button>
-    <button class="tbtn" id="bv" onclick="media(0)">🎤音声</button>
-    <button class="tbtn" id="bvid" onclick="media(1)">📹ビデオ</button>
-    <button class="tbtn" id="bbgm" onclick="togAudio()" style="display:none">🎵BGM</button>
-    <button class="tbtn" onclick="ref()">🔄</button>
-  </div>
-</header>
-
-<div id="apanel">
-  <div id="adrop" onclick="document.getElementById('afile').click()">💻 オーディオを選択（またはドロップ）</div>
-  <input type="file" id="afile" accept="audio/*" style="display:none" onchange="onAudio(this.files[0])">
-  <div class="actrls">
-    <span id="atitle" style="color:#ccc;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">未選択</span>
-    <div><button class="mbtn sel" id="msolo" onclick="amode('solo')">🎧自分だけ</button><button class="mbtn" id="mall" onclick="amode('all')">📢みんな</button></div>
-    <button onclick="playTog()" style="background:#d4c470;border:none;padding:3px 6px;border-radius:4px;font-weight:bold">▶/■</button>
-    <input type="range" id="avol" min="0" max="1" step="0.05" value="0.5" oninput="document.getElementById('bgm').volume=this.value" style="width:50px">
-  </div>
-  <audio id="bgm" loop></audio>
-</div>
-
-<main>
-  <div id="cview">
-    <div style="background:#222;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
-      <span>💻PC拾得でBGM解放 / Level 3999脱出</span>
-      <button onclick="copyUrl()" style="background:#d4c470;border:none;padding:3px 7px;border-radius:4px;font-weight:bold">🔗リンク</button>
-    </div>
-    <div id="vbar"></div>
-    <div id="msgs"></div>
-    <form id="cform" onsubmit="send(event)"><input type="text" id="cinput" placeholder="メッセージ..." autocomplete="off"><button type="submit" class="btn p" style="width:55px;margin:0;padding:7px">送信</button></form>
-  </div>
-  <div id="gview">
-    <div id="tbox"></div>
-    <div id="htop"><div class="lv" id="lban">1/10: Level 0</div><div style="font-size:10px">正気度</div><div class="sbox"><div id="sfill"></div></div></div>
-    <div id="mbox" onclick="cycMap()"><div id="mlbl">🗺️レーダー(1/3)</div><canvas id="mmap" width="90" height="90"></canvas></div>
-    <div id="evmsg"></div>
-    <div id="hact"><button class="pill" onclick="openBag()">🎒カバン(6×12)</button><button class="pill gr" onclick="act()">調べる/拾う/脱出</button></div>
-    <div class="stick" id="sl"><div class="knob" id="kl"></div></div>
-    <div class="stick" id="sr"><div class="knob" id="kr"></div></div>
-  </div>
-</main>
-
-<div id="bmodal"><div class="bpanel">
-  <h3 style="margin:0;color:#e6d67e;font-size:14px">🎒 カバン (横6 × 縦12 マス)</h3>
-  <div id="bgrid"></div><div id="blist"></div>
-  <button class="btn p" onclick="document.getElementById('bmodal').style.display='none'" style="margin-top:8px;padding:7px">閉じる</button>
-</div></div>
-
 <script>
+function bootLibs(cb){
+  const s1=document.createElement('script');s1.src='https://unpkg.com';
+  const s2=document.createElement('script');s2.src='https://cloudflare.com';
+  let n=0;const f=()=>{if(++n===2)cb();};s1.onload=f;s1.onerror=f;s2.onload=f;s2.onerror=f;
+  document.head.appendChild(s1);document.head.appendChild(s2);
+}
 const q=new URLSearchParams(location.search);
 if(q.get('bin'))document.getElementById('bpass').value=q.get('bin');
 if(q.get('hex'))document.getElementById('hpass').value=q.get('hex').toUpperCase();
-let myName="ゲスト",rBin="",rHex="",peer=null,conns=[],hConn=null,isHost=0,lStream=null,remP={};
+
+let myName="ゲスト",rBin="",rHex="",peer=null,conns=new Array(),hConn=null,isHost=0,lStream=null,remP={};
 let hasPC=0,aMode='solo',lastAUrl=null,lastAName="",sharedBgm=null;
+
 function randRoom(){
-document.getElementById('bpass').value=(Math.floor(Math.random()*31)+1).toString(2);
-document.getElementById('hpass').value=Math.floor(Math.random()*0xFFFFF).toString(16).toUpperCase().padStart(5,'0');
-join();
+  document.getElementById('bpass').value=(Math.floor(Math.random()*31)+1).toString(2);
+  document.getElementById('hpass').value=Math.floor(Math.random()*0xFFFFF).toString(16).toUpperCase().padStart(5,'0');
+  join();
 }
 function join(){
-const b=document.getElementById('bpass').value.trim(),h=document.getElementById('hpass').value.trim().toUpperCase(),e=document.getElementById('lerr');
-if(!/^[01]{1,5}$/.test(b)){e.innerText="部屋IDは2進数（0と1のみ、1〜5桁）で入力";return;}
-if(!/^[0-9A-F]{5}$/.test(h)){e.innerText="パスワードは16進数5桁で入力";return;}
-myName=document.getElementById('uname').value.trim()||"探索者"+Math.floor(Math.random()*100);
-rBin=b;rHex=h;
-document.getElementById('login').style.display='none';
-document.getElementById('rdisp').innerHTML=ID:${b}<br>PASS:${h};
-try{history.replaceState(null,'',${location.pathname}?bin=${b}&hex=${h});}catch(x){}
-sys(部屋 [ID:${b} / PASS:${h}] に接続中...);
-initNet();init3D();initBag();loadLv(0);initSticks();
+  const b=document.getElementById('bpass').value.trim(),h=document.getElementById('hpass').value.trim().toUpperCase(),e=document.getElementById('lerr');
+  if(!/^[01]{1,5}$/.test(b)){e.innerText="部屋IDは2進数（0と1のみ、1〜5桁）で入力";return;}
+  if(!/^[0-9A-F]{5}$/.test(h)){e.innerText="パスワードは16進数5桁で入力";return;}
+  myName=document.getElementById('uname').value.trim()||"探索者"+Math.floor(Math.random()*100);
+  rBin=b;rHex=h;
+  document.getElementById('login').style.display='none';
+  document.getElementById('rdisp').innerHTML=`ID:${b}<br>PASS:${h}`;
+  try{history.replaceState(null,'',`${location.pathname}?bin=${b}&hex=${h}`);}catch(x){}
+  sys(`部屋 [ID:${b} / PASS:${h}] 準備中...`);
+  bootLibs(()=>{initNet();init3D();initBag();loadLv(0);initSticks();});
 }
 function ref(){
-sys("🔄 再同期中...");
-if(!isHost){if(!hConn||!hConn.open)connHost(br3d-${rBin}-${rHex});else hConn.send({t:'sync'});}
-if(document.getElementById('gview').style.display==='block'){onRes();ev("リフレッシュ完了");}
+  sys("🔄 再同期中...");
+  if(!isHost){if(!hConn||!hConn.open)connHost(`br3d-${rBin}-${rHex}`);else hConn.send({t:'sync'});}
+  if(document.getElementById('gview').style.display==='block'){onRes();ev("リフレッシュ完了");}
 }
 function initNet(){
-if(typeof Peer==='undefined'){sys("⚠️通信読込失敗");return;}
-const hid=br3d-${rBin}-${rHex},cfg={config:{iceServers:[{urls:'stun:google.com'}]}};
-peer=new Peer(hid,cfg);
-peer.on('open',()=>{isHost=1;sys("✅ ホストとして接続完了！「🔗リンク」で招待できます");});
-peer.on('connection',c=>setupH(c));
-peer.on('call',call=>{call.answer(lStream||undefined);call.on('stream',s=>addVid(call.peer,s,"メンバー"));});
-peer.on('error',err=>{
-if(err.type==='unavailable-id'){isHost=0;peer=new Peer(cfg);peer.on('open',()=>connHost(hid));}
-else sys(通信状態(${err.type}));
-});
+  if(typeof Peer==='undefined'){sys("⚠️通信読込失敗");return;}
+  const hid=`br3d-${rBin}-${rHex}`,cfg={config:{iceServers:[{urls:'stun:https://google.com'}]}};
+  peer=new Peer(hid,cfg);
+  peer.on('open',()=>{isHost=1;sys("✅ ホストとして接続完了！「🔗リンク」で招待できます");});
+  peer.on('connection',c=>setupH(c));
+  peer.on('call',call=>{call.answer(lStream||undefined);call.on('stream',s=>addVid(call.peer,s,"メンバー"));});
+  peer.on('error',err=>{
+    if(err.type==='unavailable-id'){isHost=0;peer=new Peer(cfg);peer.on('open',()=>connHost(hid));}
+    else sys(`通信状態(${err.type})`);
+  });
 }
 function connHost(hid){
-hConn=peer.connect(hid,{reliable:true});
-hConn.on('open',()=>{sys("✅ 部屋に接続しました！");hConn.send({t:'sys',txt:${myName} が入室しました});hConn.send({t:'sync'});if(lStream)peer.call(hid,lStream);});
-hConn.on('data',d=>onData(d));
-hConn.on('close',()=>sys("⚠️ 切断されました。🔄で再接続"));
+  hConn=peer.connect(hid,{reliable:true});
+  hConn.on('open',()=>{sys("✅ 部屋に接続しました！");hConn.send({t:'sys',txt:`${myName} が入室しました`});hConn.send({t:'sync'});if(lStream)peer.call(hid,lStream);});
+  hConn.on('data',d=>onData(d));
+  hConn.on('close',()=>sys("⚠️ 切断されました。🔄で再接続"));
 }
 function setupH(c){
-c.on('open',()=>{conns.push(c);c.send({t:'sys',txt:ホスト(${myName})に接続完了！});if(sharedBgm)c.send(sharedBgm);if(lStream)peer.call(c.peer,lStream);});
-c.on('data',d=>{
-if(d.t==='sync'){if(sharedBgm)c.send(sharedBgm);return;}
-if(d.t==='bgm')sharedBgm=d;
-onData(d);conns.forEach(x=>{if(x!==c&&x.open)x.send(d);});
-});
+  c.on('open',()=>{conns.push(c);c.send({t:'sys',txt:`ホスト(${myName})に接続完了！`});if(sharedBgm)c.send(sharedBgm);if(lStream)peer.call(c.peer,lStream);});
+  c.on('data',d=>{
+    if(d.t==='sync'){if(sharedBgm)c.send(sharedBgm);return;}
+    if(d.t==='bgm')sharedBgm=d;
+    onData(d);conns.forEach(x=>{if(x!==c&&x.open)x.send(d);});
+  });
 }
 function onData(d){
-if(d.t==='chat')addMsg(d.n,d.txt,0);
-else if(d.t==='sys')sys(d.txt);
-else if(d.t==='pos'&&scene)updRem(d);
-else if(d.t==='bgm'){sharedBgm=d;sys(📢 ${d.s} が「${d.n}」を共有再生中);playA(d.u,${d.n}(${d.s}));}
+  if(d.t==='chat')addMsg(d.n,d.txt,0);
+  else if(d.t==='sys')sys(d.txt);
+  else if(d.t==='pos'&&scene)updRem(d);
+  else if(d.t==='bgm'){sharedBgm=d;sys(`📢 ${d.s} が「${d.n}」を共有再生中`);playA(d.u,`${d.n}(${d.s})`);}
 }
 function send(e){
-e.preventDefault();const i=document.getElementById('cinput'),v=i.value.trim();if(!v)return;
-addMsg(myName,v,1);bcast({t:'chat',n:myName,txt:v});i.value='';
+  e.preventDefault();const i=document.getElementById('cinput'),v=i.value.trim();if(!v)return;
+  addMsg(myName,v,1);bcast({t:'chat',n:myName,txt:v});i.value='';
 }
 function bcast(p){if(isHost)conns.forEach(c=>{if(c.open)c.send(p);});else if(hConn&&hConn.open)hConn.send(p);}
 function addMsg(n,txt,me){
-const b=document.getElementById('msgs'),d=document.createElement('div');
-d.className=msg ${me?'me':'oth'};d.innerHTML=<div class="mname">${n}</div><div>${txt.replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]))}</div>;
-b.appendChild(d);b.scrollTop=b.scrollHeight;
+  const b=document.getElementById('msgs'),d=document.createElement('div');
+  d.className=`msg ${me?'me':'oth'}`;d.innerHTML=`<div class="mname">${n}</div><div>${txt.replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]))}</div>`;
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
 }
 function sys(txt){const b=document.getElementById('msgs'),d=document.createElement('div');d.className='msg sys';d.innerText=txt;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function copyUrl(){if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>alert("招待リンクをコピーしました！"));else prompt("URLをコピー:",location.href);}
 function tab(t){
-document.getElementById('cview').style.display=t==='c'?'flex':'none';
-document.getElementById('gview').style.display=t==='g'?'block':'none';
-document.getElementById('tc').classList.toggle('act',t==='c');
-document.getElementById('tg').classList.toggle('act',t==='g');
-if(t==='g')setTimeout(onRes,50);
+  document.getElementById('cview').style.display=t==='c'?'flex':'none';
+  document.getElementById('gview').style.display=t==='g'?'block':'none';
+  document.getElementById('tc').classList.toggle('act',t==='c');
+  document.getElementById('tg').classList.toggle('act',t==='g');
+  if(t==='g')setTimeout(onRes,50);
 }
-// 通話
 async function media(vid){
-try{
-if(lStream)lStream.getTracks().forEach(t=>t.stop());
-lStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!vid});
-document.getElementById('bv').classList.add('on');
-if(vid){document.getElementById('bvid').classList.add('on');addVid('me',lStream,myName,1);}
-sys(vid?"📹ビデオ通話開始":"🎤音声通話開始");
-if(isHost)conns.forEach(c=>{if(c.open)peer.call(c.peer,lStream);});
-else if(hConn&&hConn.open)peer.call(br3d-${rBin}-${rHex},lStream);
-}catch(e){alert("マイク/カメラの許可が必要です");}
+  try{
+    if(lStream)lStream.getTracks().forEach(t=>t.stop());
+    lStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!vid});
+    document.getElementById('bv').classList.add('on');
+    if(vid){document.getElementById('bvid').classList.add('on');addVid('me',lStream,myName,1);}
+    sys(vid?"📹ビデオ通話開始":"🎤音声通話開始");
+    if(isHost)conns.forEach(c=>{if(c.open)peer.call(c.peer,lStream);});
+    else if(hConn&&hConn.open)peer.call(`br3d-${rBin}-${rHex}`,lStream);
+  }catch(e){alert("マイク/カメラの許可が必要です");}
 }
 function addVid(id,st,lbl,mut=0){
-const bar=document.getElementById('vbar');bar.style.display='flex';
-let b=document.getElementById('v-'+id);
-if(!b){b=document.createElement('div');b.className='vbox';b.id='v-'+id;b.innerHTML=<video autoplay playsinline ${mut?'muted':''}></video><div class="vlbl">${lbl}</div>;bar.appendChild(b);}
-b.querySelector('video').srcObject=st;
+  const bar=document.getElementById('vbar');bar.style.display='flex';
+  let b=document.getElementById('v-'+id);
+  if(!b){b=document.createElement('div');b.className='vbox';b.id='v-'+id;b.innerHTML=`<video autoplay playsinline ${mut?'muted':''}></video><div class="vlbl">${lbl}</div>`;bar.appendChild(b);}
+  b.querySelector('video').srcObject=st;
 }
-// オーディオ（PC拾得解放＆自分/みんな同期）
 function amode(m){
-aMode=m;
-document.getElementById('msolo').classList.toggle('sel',m==='solo');
-document.getElementById('mall').classList.toggle('sel',m==='all');
-if(m==='all'&&lastAUrl){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(📢 みんなに「${lastAName}」を共有！);}
-else if(m==='solo'){if(isHost)sharedBgm=null;sys("🎧 自分だけモード");}
+  aMode=m;
+  document.getElementById('msolo').classList.toggle('sel',m==='solo');
+  document.getElementById('mall').classList.toggle('sel',m==='all');
+  if(m==='all'&&lastAUrl){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(`📢 みんなに「${lastAName}」を共有！`);}
+  else if(m==='solo'){if(isHost)sharedBgm=null;sys("🎧 自分だけモード");}
 }
 function togAudio(){
-if(!hasPC&&!sharedBgm){alert("迷路内の水色のパソコン(💻)を拾うと使えます！");return;}
-const p=document.getElementById('apanel'),o=p.style.display==='block';
-p.style.display=o?'none':'block';document.getElementById('bbgm').classList.toggle('act',!o);
+  if(!hasPC&&!sharedBgm){alert("迷路内の水色のパソコン(💻)を拾うと使えます！");return;}
+  const p=document.getElementById('apanel'),o=p.style.display==='block';
+  p.style.display=o?'none':'block';document.getElementById('bbgm').classList.toggle('act',!o);
 }
 const dz=document.getElementById('adrop');
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragover');};
 dz.ondragleave=()=>dz.classList.remove('dragover');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files[0])onAudio(e.dataTransfer.files[0]);};
 function onAudio(f){
-if(!f)return;if(!hasPC){alert("パソコン(💻)を拾うと読み込めます");return;}
-if(f.size>1510241024){alert("15MB以下のファイルにしてください");return;}
-const r=new FileReader();
-r.onload=e=>{
-lastAUrl=e.target.result;lastAName=f.name;playA(lastAUrl,lastAName);
-if(aMode==='all'){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(📢 ${myName}がBGM共有:${lastAName});}
-};
-r.readAsDataURL(f);
+  if(!f)return;if(!hasPC){alert("パソコン(💻)を拾うと読み込めます");return;}
+  if(f.size>15*1024*1024){alert("15MB以下のファイルにしてください");return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    lastAUrl=e.target.result;lastAName=f.name;playA(lastAUrl,lastAName);
+    if(aMode==='all'){const p={t:'bgm',s:myName,n:lastAName,u:lastAUrl};if(isHost)sharedBgm=p;bcast(p);sys(`📢 ${myName}がBGM共有:${lastAName}`);}
+  };
+  r.readAsDataURL(f);
 }
 function playA(u,t){
-const p=document.getElementById('bgm');p.src=u;p.volume=document.getElementById('avol').value;
-document.getElementById('bbgm').style.display='inline-block';
-p.play().then(()=>{document.getElementById('atitle').innerText="🎶"+t;document.getElementById('bbgm').classList.add('on');})
-.catch(()=>{document.getElementById('atitle').innerText=t+"(▶で再生)";document.getElementById('apanel').style.display='block';});
+  const p=document.getElementById('bgm');p.src=u;p.volume=document.getElementById('avol').value;
+  document.getElementById('bbgm').style.display='inline-block';
+  p.play().then(()=>{document.getElementById('atitle').innerText="🎶"+t;document.getElementById('bbgm').classList.add('on');})
+  .catch(()=>{document.getElementById('atitle').innerText=t+"(▶で再生)";document.getElementById('apanel').style.display='block';});
 }
 function playTog(){const p=document.getElementById('bgm');if(!p.src)return;p.paused?p.play():p.pause();}
-// カバン (横6×縦12)
+
 const BW=6,BH=12,SPECS={flashlight:{n:"懐中電灯",w:2,h:8,c:"#ffd700"},almond:{n:"アーモンド水",w:1,h:2,c:"#4da6ff"},bar:{n:"エネルギーバー",w:1,h:3,c:"#ff9933"},juice:{n:"ジュース",w:3,h:8,c:"#ff4d6d"}};
-let bag=[];
-function initBag(){bag=[];addBag('flashlight');addBag('almond');addBag('bar');}
+let bag=new Array();
+function initBag(){bag=new Array();addBag('flashlight');addBag('almond');addBag('bar');}
 function getGrid(){
-const g=Array.from({length:BH},()=>Array(BW).fill(null));
-bag.forEach(it=>{for(let dy=0;dy<it.h;dy++)for(let dx=0;dx<it.w;dx++)if(g[it.y+dy])g[it.y+dy][it.x+dx]=it;});
-return g;
+  const g=Array.from({length:BH},()=>Array(BW).fill(null));
+  bag.forEach(it=>{for(let dy=0;dy<it.h;dy++)for(let dx=0;dx<it.w;dx++)if(g[it.y+dy])g[it.y+dy][it.x+dx]=it;});
+  return g;
 }
 function addBag(tp){
-const s=SPECS[tp],g=getGrid();
-for(let y=0;y<=BH-s.h;y++)for(let x=0;x<=BW-s.w;x++){
-let ok=1;for(let dy=0;dy<s.h;dy++)for(let dx=0;dx<s.w;dx++)if(g[y+dy][x+dx])ok=0;
-if(ok){bag.push({tp,n:s.n,x,y,w:s.w,h:s.h,c:s.c});return 1;}
-}
-return 0;
+  const s=SPECS[tp],g=getGrid();
+  for(let y=0;y<=BH-s.h;y++)for(let x=0;x<=BW-s.w;x++){
+    let ok=1;for(let dy=0;dy<s.h;dy++)for(let dx=0;dx<s.w;dx++)if(g[y+dy][x+dx])ok=0;
+    if(ok){bag.push({tp,n:s.n,x,y,w:s.w,h:s.h,c:s.c});return 1;}
+  }
+  return 0;
 }
 function openBag(){
-const g=getGrid(),ge=document.getElementById('bgrid'),le=document.getElementById('blist');
-ge.innerHTML='';le.innerHTML='';
-for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){
-const c=document.createElement('div');c.className='bcell';const it=g[y][x];
-if(it){c.style.background=it.c;c.style.color='#000';if(it.x===x&&it.y===y)c.innerText=it.n.slice(0,2);}
-ge.appendChild(c);
-}
-bag.forEach((it,i)=>{
-const r=document.createElement('div');r.className='brow';
-const act=it.tp==='flashlight'?(lightOn?'OFF':'ON'):'使う';
-r.innerHTML=<span>${it.n}(${it.w}×${it.h})</span><div><button onclick="useBag(${i})" style="background:#d4c470;border:none;padding:2px 6px;border-radius:3px;font-weight:bold">${act}</button> <button onclick="bag.splice(${i},1);openBag()" style="background:#a33;color:#fff;border:none;padding:2px 5px;border-radius:3px">捨</button></div>;
-le.appendChild(r);
-});
-document.getElementById('bmodal').style.display='flex';
+  const g=getGrid(),ge=document.getElementById('bgrid'),le=document.getElementById('blist');
+  ge.innerHTML='';le.innerHTML='';
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){
+    const c=document.createElement('div');c.className='bcell';const it=g[y][x];
+    if(it){c.style.background=it.c;c.style.color='#000';if(it.x===x&&it.y===y)c.innerText=it.n.slice(0,2);}
+    ge.appendChild(c);
+  }
+  bag.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='brow';
+    const act=it.tp==='flashlight'?(lightOn?'OFF':'ON'):'使う';
+    r.innerHTML=`<span>${it.n}(${it.w}×${it.h})</span><div><button onclick="useBag(${i})" style="background:#d4c470;border:none;padding:2px 6px;border-radius:3px;font-weight:bold">${act}</button> <button onclick="bag.splice(${i},1);openBag()" style="background:#a33;color:#fff;border:none;padding:2px 5px;border-radius:3px">捨</button></div>`;
+    le.appendChild(r);
+  });
+  document.getElementById('bmodal').style.display='flex';
 }
 function useBag(i){
-const it=bag[i];if(!it)return;
-if(it.tp==='flashlight'){lightOn=!lightOn;if(fl)fl.visible=lightOn;ev(lightOn?"🔦ライトON":"🔦ライトOFF");openBag();return;}
-bag.splice(i,1);
-if(it.tp==='almond'){sanity=Math.min(100,sanity+45);ev("💧正気度+45");}
-else if(it.tp==='bar'){spdB=8;ev("🍫8秒ダッシュ");}
-else if(it.tp==='juice'){sanity=Math.min(100,sanity+25);spdB=4;ev("🧃正気度+25&加速");}
-openBag();
+  const it=bag[i];if(!it)return;
+  if(it.tp==='flashlight'){lightOn=!lightOn;if(fl)fl.visible=lightOn;ev(lightOn?"🔦ライトON":"🔦ライトOFF");openBag();return;}
+  bag.splice(i,1);
+  if(it.tp==='almond'){sanity=Math.min(100,sanity+45);ev("💧正気度+45");}
+  else if(it.tp==='bar'){spdB=8;ev("🍫8秒ダッシュ");}
+  else if(it.tp==='juice'){sanity=Math.min(100,sanity+25);spdB=4;ev("🧃正気度+25&加速");}
+  openBag();
 }
-// 3Dゲーム (10階層/3999/敵/左右スティック)
+
 const SZ=61,CL=4,LVS=[
-{n:"Level 0 (ロビー)",w:0x9e8f47,f:0x4a411c,fg:0x1a170a},{n:"Level 1 (居住区)",w:0x6e6e6e,f:0x2b2b2b,fg:0x111111},
+  {n:"Level 0 (ロビー)",w:0x9e8f47,f:0x4a411c,fg:0x1a170a},{n:"Level 1 (居住区)",w:0x6e6e6e,f:0x2b2b2b,fg:0x111111},
 {n:"Level 2 (パイプ)",w:0x5c3a28,f:0x24160e,fg:0x120a06},{n:"Level 3 (発電所)",w:0x80532b,f:0x332010,fg:0x170e07},
 {n:"Level 4 (オフィス)",w:0x6c7c8c,f:0x293038,fg:0x101417},{n:"Level 6 (消灯)",w:0x222222,f:0x0a0a0a,fg:0x000000},
 {n:"Level 11 (都市)",w:0x427aa1,f:0x1a3242,fg:0x0b1720},{n:"Level 37 (プール)",w:0x38c9b9,f:0x12544d,fg:0x072623},
 {n:"Level 94 (モーション)",w:0x536e2c,f:0x212e11,fg:0x0e1407},{n:"Level 3999 (脱出)",w:0xd95b96,f:0x47192f,fg:0x1f0a14}
 ];
-let scene,cam,ren,fl,lGrp,curLv=0,maze=[],yaw=0,pitch=0,sanity=100,lightOn=1,spdB=0,mapTier=0,mapMode=0,ents=[],items=[],exPos=null;
+let scene,cam,ren,fl,lGrp,curLv=0,maze=new Array(),yaw=0,pitch=0,sanity=100,lightOn=1,spdB=0,mapTier=0,mapMode=0,ents=new Array(),items=new Array(),exPos=null;
 const sL={x:0,y:0},sR={x:0,y:0},keys={};
-function initSticks(){
-bindS('sl','kl',(x,y)=>{sL.x=x;sL.y=y;});bindS('sr','kr',(x,y)=>{sR.x=x;sR.y=y;});
-}
+function initSticks(){bindS('sl','kl',(x,y)=>{sL.x=x;sL.y=y;});bindS('sr','kr',(x,y)=>{sR.x=x;sR.y=y;});}
 function bindS(zid,kid,cb){
 const z=document.getElementById(zid),k=document.getElementById(kid);let aid=null;
 const upd=(cx,cy)=>{const r=z.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>32){dx=dx/d32;dy=dy/d32;}k.style.transform=translate(${dx}px,${dy}px);cb(dx/32,dy/32);};
@@ -334,7 +211,8 @@ lGrp=new THREE.Group();scene.add(lGrp);window.addEventListener('resize',onRes);l
 function onRes(){const c=document.getElementById('tbox');if(!ren||!c.clientWidth)return;cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix();ren.setSize(c.clientWidth,c.clientHeight);}
 function genMaze(){
 const m=Array.from({length:SZ},()=>Array(SZ).fill(1));
-function cv(x,y){m[y][x]=0;[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5).forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx>0&&nx<SZ-1&&ny>0&&ny<SZ-1&&m[ny][nx]===1){m[y+dy/2][x+dx/2]=0;cv(nx,ny);}});}
+const dirs=new Array([0,-2],[2,0],[0,2],[-2,0]);
+function cv(x,y){m[y][x]=0;dirs.slice().sort(()=>Math.random()-.5).forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx>0&&nx<SZ-1&&ny>0&&ny<SZ-1&&m[ny][nx]===1){m[y+dy/2][x+dx/2]=0;cv(nx,ny);}});}
 cv(1,1);for(let i=0;i<45;i++)m[Math.floor(Math.random()(SZ-4))+2][Math.floor(Math.random()(SZ-4))+2]=0;
 m[SZ-2][SZ-2]=2;return m;
 }
@@ -342,7 +220,7 @@ function loadLv(idx){
 if(!scene)return;curLv=idx;const lv=LVS[idx];
 scene.fog=new THREE.FogExp2(lv.fg,idx===5?0.11:0.065);
 while(lGrp.children.length)lGrp.remove(lGrp.children[0]);
-maze=genMaze();cam.position.set(CL,1.7,CL);yaw=Math.PI;pitch=0;ents=[];items=[];
+maze=genMaze();cam.position.set(CL,1.7,CL);yaw=Math.PI;pitch=0;ents=new Array();items=new Array();
 const flr=new THREE.Mesh(new THREE.PlaneGeometry(SZCL,SZCL),new THREE.MeshStandardMaterial({color:lv.f}));
 flr.rotation.x=-Math.PI/2;flr.position.set(SZCL/2-CL/2,0,SZCL/2-CL/2);lGrp.add(flr);
 const wg=new THREE.BoxGeometry(CL,3.8,CL),wm=new THREE.MeshStandardMaterial({color:lv.w});
@@ -352,7 +230,7 @@ else if(maze[z][x]===2){const ex=new THREE.Mesh(new THREE.BoxGeometry(1.5,3.5,1.
 }
 putObj('map1',0xffff00,15,15);putObj('map2',0xff8800,39,39);
 if(!hasPC){putPC(5,5);putPC(25,15);putPC(45,45);}
-['almond','bar','juice'].forEach((t,i)=>{for(let k=0;k<5;k++){const p=rndFlr();putObj(t,0x4da6ff,p.x,p.z);}});
+['almond','bar','juice'].forEach(t=>{for(let k=0;k<5;k++){const p=rndFlr();putObj(t,0x4da6ff,p.x,p.z);}});
 for(let i=0;i<Math.min(7,2+Math.floor(idx/2));i++){
 const p=rndFlr(14),em=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,2.6,8),new THREE.MeshBasicMaterial({color:0xff2222}));
 em.position.set(p.xCL,1.3,p.zCL);lGrp.add(em);ents.push({m:em,d:Math.floor(Math.random()4),t:0});
@@ -395,7 +273,7 @@ let mf=-sL.y+(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)
 let mv=new THREE.Vector3().addScaledVector(fwd,mf).addScaledVector(rgt,mr);
 if(mv.length()>0){if(mv.length()>1)mv.normalize();mv.multiplyScalar(spd);if(canMv(cam.position.x+mv.x,cam.position.z))cam.position.x+=mv.x;if(canMv(cam.position.x,cam.position.z+mv.z))cam.position.z+=mv.z;}
 st+=dt;if(st>.2&&peer){st=0;bcast({t:'pos',id:peer.id,lv:curLv,x:cam.position.x,z:cam.position.z});}
-const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+const dirs=new Array([0,1],[-1,0],[1,0],[0,-1]);
 ents.forEach(en=>{
 en.t-=dt;if(en.t<=0){en.d=Math.floor(Math.random()4);en.t=2+Math.random()2;}
 const[dx,dz]=dirs[en.d],nx=en.m.position.x+dx3.8dt,nz=en.m.position.z+dz3.8dt;
